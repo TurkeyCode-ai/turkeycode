@@ -22,6 +22,8 @@ plain text log. No analytics service, no database, no client storage.
 | `/sdd/whitepaper/` | The SDD white paper |
 | `/sdd/turkeyman.mp4` | The Turkeyman video (video/mp4, HTTP Range supported) |
 | `/sdd/turkeyman-poster.jpg` | The video's poster image |
+| `/blog/` | The blog index, served to everyone the same |
+| `/blog/writing-a-game-with-turkeycode/` | Building TurkeyMan, part 1, and its four images (`plaza.jpg`, `opening.jpg`, `city-map.jpg`, `mad-platter.jpg`) |
 
 Video and poster assets are served under `/a/`, `/b/` and at the root, with
 HTTP Range support.
@@ -34,6 +36,18 @@ serving them never sets or reads the `tc_ab` cookie, carries no tracker and
 writes nothing to the event log, so `stats.sh` output does not change however
 often they are visited. The bare forms `/sdd` and `/sdd/whitepaper` redirect
 301 to the trailing-slash forms.
+
+### The blog
+
+`/blog/` and each post are outside the split test exactly as the SDD pages
+are: no `tc_ab` cookie, no tracker and no event log line. The bare forms
+redirect 301 to the trailing-slash forms. A post lives in
+`site/blog/<slug>/` as `index.html` plus its images; to add one, put its
+page in `BLOG_POSTS` and its images in the asset loop in `server.js`, list it
+on `site/blog/index.html`, and cover it in `test/blog.test.js`. Every post
+ends with the services block linking to `/contact/`.
+Pages A and B carry one 'Blog' footer link to `/blog/`, between
+'Professional services' and 'About SDD'; following it sends no event.
 
 ## Build and run with Docker
 

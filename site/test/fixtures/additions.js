@@ -42,6 +42,13 @@ const FOOTER_LINK_SDD_B =
 const FOOTER_LINK_SDD_WRITEUP =
   ' · <a href="/sdd/">About SDD</a>';
 
+// The blog-phase additions: one Blog footer link on pages A and B, between
+// Professional services and About SDD.
+const FOOTER_LINK_BLOG_A =
+  ' &nbsp;/&nbsp; <a href="/blog/">Blog</a>';
+const FOOTER_LINK_BLOG_B =
+  '    <p><a href="/blog/">Blog</a></p>\n';
+
 // Remove each chunk from html, throwing unless it appears exactly once.
 function strip(html, chunks) {
   for (const chunk of chunks) {
@@ -58,6 +65,8 @@ function strip(html, chunks) {
 }
 
 module.exports = {
+  FOOTER_LINK_BLOG_A,
+  FOOTER_LINK_BLOG_B,
   SERVICES_CSS,
   SERVICES_BLOCK,
   FOOTER_LINK_A,

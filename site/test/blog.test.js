@@ -1,0 +1,174 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const http = require('node:http');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const net = require('node:net');
+
+const ROOT = path.join(__dirname, '..');
+
+// A request with no User-Agent counts as a crawler, so every test that
+// expects browser behaviour sends one.
+const BROWSER_UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 ' +
+  '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
+let server;
+let port;
+let logFile;
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.listen(0, '127.0.0.1', () => {
+      const p = srv.address().port;
+      srv.close(() => resolve(p));
+    });
+    srv.on('error', reject);
+  });
+}
+
+function request(reqPath, { method = 'GET', headers = {} } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        host: '127.0.0.1',
+        port,
+        path: reqPath,
+        method,
+        headers: { 'User-Agent': BROWSER_UA, ...headers },
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () =>
+          resolve({
+            status: res.statusCode,
+            headers: res.headers,
+            body: Buffer.concat(chunks),
+          })
+        );
+      }
+    );
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+function logLines() {
+  if (!fs.existsSync(logFile)) return [];
+  return fs.readFileSync(logFile, 'utf8').split('\n').filter(Boolean);
+}
+
+function waitForLogCount(n, ms = 2000) {
+  return new Promise((resolve) => {
+    const deadline = Date.now() + ms;
+    (function poll() {
+      const lines = logLines();
+      if (lines.length >= n || Date.now() > deadline) return resolve(lines);
+      setTimeout(poll, 20);
+    })();
+  });
+}
+
+// Readiness is polled on /t.js, which never writes a log line, so no
+// warm-up view line can race a test's log counting (see server.test.js).
+function waitForServer(deadlineMs) {
+  const deadline = Date.now() + deadlineMs;
+  return new Promise((resolve, reject) => {
+    (function poll() {
+      request('/t.js')
+        .then(resolve)
+        .catch(() => {
+          if (Date.now() > deadline) return reject(new Error('server did not start'));
+          setTimeout(poll, 100);
+        });
+    })();
+  });
+}
+
+test.before(async () => {
+  port = await freePort();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tc-blog-test-'));
+  logFile = path.join(dir, 'events.log');
+  server = spawn(process.execPath, [path.join(ROOT, 'server.js')], {
+    env: { ...process.env, PORT: String(port), LOG_FILE: logFile },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  await waitForServer(5000);
+});
+
+test.after(() => {
+  if (server) server.kill('SIGTERM');
+});
+
+
+const POST = '/blog/writing-a-game-with-turkeycode/';
+const IMAGES = ['plaza.jpg', 'opening.jpg', 'city-map.jpg', 'mad-platter.jpg'];
+
+test('the blog index lists the first post, with no cookie and no log line', async () => {
+  const before = logLines().length;
+  const res = await request('/blog/');
+  assert.equal(res.status, 200);
+  assert.match(res.headers['content-type'], /text\/html; charset=utf-8/);
+  assert.equal(res.headers['set-cookie'], undefined);
+  assert.equal(res.headers.vary, undefined);
+  const html = res.body.toString('utf8');
+  assert.ok(html.includes('<a href="' + POST + '">'), 'links to the post');
+  assert.ok(!html.includes('/t.js'), 'no tracker');
+  assert.ok(html.includes('<a href="/contact/">Get in touch</a>'), 'services link');
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(logLines().length, before, 'no event log line');
+});
+
+test('the post is served with its words, images and services link, untracked', async () => {
+  const before = logLines().length;
+  const res = await request(POST);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['set-cookie'], undefined);
+  const html = res.body.toString('utf8');
+  assert.ok(html.includes("<h1>I'm writing a game with turkeycode</h1>"));
+  assert.ok(html.includes('$58.04 for run 2 and $56.20 for run 3'));
+  assert.ok(html.includes('<a href="/contact/">Get in touch</a>'));
+  assert.ok(!html.includes('/t.js'), 'no tracker');
+  assert.ok(!html.includes('—'), 'no em dashes');
+  assert.ok(!html.includes('[Chad'), 'no placeholders left');
+  for (const name of IMAGES) assert.ok(html.includes('src="' + POST + name + '"'), name);
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(logLines().length, before, 'no event log line');
+});
+
+test('each image is served as a JPEG', async () => {
+  for (const name of IMAGES) {
+    const res = await request(POST + name);
+    assert.equal(res.status, 200, name);
+    assert.equal(res.headers['content-type'], 'image/jpeg');
+    assert.equal(res.body[0], 0xff);
+    assert.equal(res.body[1], 0xd8);
+  }
+});
+
+test('bare forms redirect to the trailing-slash forms', async () => {
+  for (const [from, to] of [['/blog', '/blog/'], [POST.slice(0, -1), POST]]) {
+    const res = await request(from);
+    assert.equal(res.status, 301, from);
+    assert.equal(res.headers.location, to);
+  }
+});
+
+test('unknown blog paths are not found', async () => {
+  for (const p of ['/blog/nope/', '/blog/constructor/', POST + 'index.html', POST + '../../server.js']) {
+    const res = await request(p);
+    assert.notEqual(res.status, 200, p);
+  }
+});
+
+test('HEAD on the post sends headers and no body', async () => {
+  const res = await request(POST, { method: 'HEAD' });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.length, 0);
+});
