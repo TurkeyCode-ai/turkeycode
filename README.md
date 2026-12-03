@@ -756,7 +756,7 @@ links epics on both team- and company-managed projects.
 | `TURKEYCODE_VISUAL_AUTH` | No | Path to a signed-in browser session for visual QA (default: `.turkey/visual-auth.json`) |
 | `TURKEYCODE_KEEP_MCP` | No | Your own MCP servers that sessions keep, comma-separated (default: none; `all` keeps every one) |
 | `TURKEYCODE_MCP_CONFIG` | No | MCP config file passed to sessions |
-| `TURKEYCODE_BUILD_TIMEOUT_MIN` | No | Build session timeout in minutes for ticket runs (same as `--build-timeout`) |
+| `TURKEYCODE_BUILD_TIMEOUT_MIN` | No | Build session timeout in minutes, default 90: ticket runs (same as `--build-timeout`) and each phase build in `run` and `resume` |
 | `TURKEYCODE_SDD_BIN` | No | Path to the `sdd` engine for `simulate` when it is not on PATH |
 | `GH_TOKEN` / `GITHUB_TOKEN` | No | GitHub token (alternative to `gh auth login`) |
 | `GITHUB_OWNER` | No | User or organization to create a new project's repository under |

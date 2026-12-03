@@ -45,7 +45,7 @@ import { InFlightNeighbour } from './prompts/ticket-common';
 import { buildTicketPlanPrompt } from './prompts/ticket-plan';
 import { buildTicketReviewPrompt } from './prompts/ticket-review';
 import { buildTicketFixPrompt } from './prompts/ticket-fix';
-import { getModelForPhase, PHASE_BUILD_TIMEOUT_MS, FIX_TIMEOUT_MS } from './constants';
+import { getModelForPhase, FIX_TIMEOUT_MS } from './constants';
 import { audit } from './audit';
 
 const TICKETS_ROOT = join(homedir(), '.turkeycode', 'tickets');
@@ -90,20 +90,8 @@ export interface TicketRunOptions {
   buildTimeoutMin?: number;
 }
 
-/** Build-session limit: option, else TURKEYCODE_BUILD_TIMEOUT_MIN, else PHASE_BUILD_TIMEOUT_MS. */
-export function resolveBuildTimeoutMs(optionMin?: number, env: NodeJS.ProcessEnv = process.env): number {
-  if (optionMin != null) return assertMinutes(optionMin, '--build-timeout') * 60_000;
-  const raw = env.TURKEYCODE_BUILD_TIMEOUT_MIN;
-  if (raw != null && raw.trim() !== '') return assertMinutes(Number(raw), 'TURKEYCODE_BUILD_TIMEOUT_MIN') * 60_000;
-  return PHASE_BUILD_TIMEOUT_MS;
-}
-
-function assertMinutes(n: number, name: string): number {
-  if (!Number.isFinite(n) || !Number.isInteger(n) || n < 1) {
-    throw new Error(`${name} must be a positive whole number of minutes (got "${n}")`);
-  }
-  return n;
-}
+import { resolveBuildTimeoutMs } from './build-timeout';
+export { resolveBuildTimeoutMs };
 
 export interface ReviewFinding {
   severity: string;

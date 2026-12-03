@@ -22,3 +22,12 @@ describe('resolveBuildTimeoutMs', () => {
     expect(() => resolveBuildTimeoutMs(undefined, { TURKEYCODE_BUILD_TIMEOUT_MIN: 'abc' })).toThrow(/TURKEYCODE_BUILD_TIMEOUT_MIN/);
   });
 });
+
+describe('phase runs', () => {
+  it('turkeycode run / resume build each phase under the same resolved limit', async () => {
+    const { readFileSync } = await import('fs');
+    const src = readFileSync(require('path').join(__dirname, '..', 'orchestrator.ts'), 'utf8');
+    expect(src).toMatch(/timeoutMs: resolveBuildTimeoutMs\(\)/);
+    expect(src).not.toMatch(/timeoutMs: PHASE_BUILD_TIMEOUT_MS/);
+  });
+});

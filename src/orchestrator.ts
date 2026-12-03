@@ -3,6 +3,7 @@
  * Phase-based model: N build phases (as many as the work needs), each one Claude session
  */
 
+import { resolveBuildTimeoutMs } from './build-timeout';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync, unlinkSync, rmSync, statSync, renameSync } from 'fs';
 import { execSync } from 'child_process';
 import { join, dirname, isAbsolute } from 'path';
@@ -47,7 +48,6 @@ import {
 import {
   RESEARCH_TIMEOUT_MS,
   PLAN_TIMEOUT_MS,
-  PHASE_BUILD_TIMEOUT_MS,
   QA_TIMEOUT_MS,
   AAR_TIMEOUT_MS,
   FIX_TIMEOUT_MS,
@@ -1319,7 +1319,7 @@ export class Orchestrator {
       result = await this.spawner.run({
         cwd: this.workDir,
         prompt,
-        timeoutMs: PHASE_BUILD_TIMEOUT_MS,
+        timeoutMs: resolveBuildTimeoutMs(),
         sessionName: localAttempt === 0 ? `build-phase-${phase.number}` : `build-phase-${phase.number}-retry`,
         doneFile: buildDoneFile,
         model: getModelForPhase('build')
