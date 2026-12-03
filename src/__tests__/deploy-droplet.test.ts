@@ -6,9 +6,11 @@ import { tmpdir } from 'os';
 import { detectProject } from '../deploy/detect';
 import { APP_TAG, DigitalOcean, dropletName, stackTag, type FetchLike } from '../deploy/digitalocean';
 import {
+  appVolumeName,
   caddyfile,
   cloudInit,
   defaultSize,
+  dockerfileVolumes,
   envFileContent,
   parseDomains,
   parseEnvFile,
@@ -390,6 +392,56 @@ describe('deploy/droplet', () => {
     expect(script).not.toContain('rm -rf secrets.env');
     expect(script).not.toContain('up -d --wait');
     expect(script).not.toContain('Migrating');
+  });
+
+  it('reads the paths a Dockerfile declares with VOLUME, in both forms', () => {
+    const dockerfile = [
+      'FROM node:20-alpine',
+      '# VOLUME /commented-out',
+      'VOLUME /data',
+      'volume ["/var/lib/app", "/data/"]',
+      'VOLUME /logs \\',
+      '  /cache',
+      'VOLUME $HOME/skip',
+      'CMD ["node", "server.js"]',
+    ].join('\n');
+    expect(dockerfileVolumes(dockerfile)).toEqual(['/data', '/var/lib/app', '/logs', '/cache']);
+    expect(dockerfileVolumes('FROM nginx:alpine\n')).toEqual([]);
+    expect(appVolumeName('/data')).toBe('app_data');
+    expect(appVolumeName('/var/lib/App')).toBe('app_var_lib_app');
+  });
+
+  it('puts every declared path on a named volume, so `compose down` keeps it', () => {
+    const detection = project({ name: 'site', dependencies: { express: '^4' } });
+    const compose = productionCompose(buildCompose(detection, dir, { loadDotEnv: false }), {
+      appPort: 3000,
+      appVolumes: ['/data', '/var/lib/app'],
+    });
+    expect(compose.services.app.volumes).toEqual(['app_data:/data', 'app_var_lib_app:/var/lib/app']);
+    expect(Object.keys(compose.volumes ?? {})).toEqual(['app_data', 'app_var_lib_app', 'caddy_data']);
+    expect(compose.services.caddy.volumes).not.toContain('app_data:/data');
+
+    const without = productionCompose(buildCompose(detection, dir, { loadDotEnv: false }), { appPort: 3000 });
+    expect(without.services.app.volumes).toBeUndefined();
+  });
+
+  it('copies data from the old anonymous volume once, before the app starts', () => {
+    const script = remoteScript({ appName: 'site', dependencies: [], appVolumes: ['/data'] });
+    const dc = 'docker compose --env-file ../secrets.env -f docker-compose.turkeycode.yml -p site';
+    const order = [
+      `${dc} build </dev/null`,
+      "if ! docker volume inspect 'site_app_data' >/dev/null 2>&1; then",
+      `${dc} stop app </dev/null`,
+      '--label com.docker.compose.project=\'site\' --label com.docker.compose.volume=app_data',
+      "-v 'site_app_data':/to alpine:3",
+      `${dc} up -d --quiet-pull --remove-orphans </dev/null`,
+    ].map(step => script.indexOf(step));
+    expect(order.every(i => i >= 0), String(order)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(script).toContain('{{if eq .Destination "/data"}}');
+    expect(script).not.toContain('docker volume rm');
+
+    expect(remoteScript({ appName: 'site', dependencies: [] })).not.toContain('docker volume');
   });
 
   it('quotes shell arguments safely', () => {
