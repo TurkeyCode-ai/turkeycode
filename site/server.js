@@ -74,6 +74,14 @@ const WRITEUP = load('how-it-was-tested/index.html');
 const SDD_PAGE = load('sdd/index.html');
 const SDD_WHITEPAPER = load('sdd/whitepaper/index.html');
 
+// The blog is outside the test in the same way as the SDD pages: no tracker,
+// no cookie, no Vary: Cookie and no event log line.
+const BLOG_INDEX = load('blog/index.html');
+const BLOG_POST_SLUG = 'writing-a-game-with-turkeycode';
+const BLOG_POSTS = {
+  ['/blog/' + BLOG_POST_SLUG + '/']: load('blog/' + BLOG_POST_SLUG + '/index.html'),
+};
+
 // The contact pages are served the same to every visitor: no cookie is ever
 // set or advanced, no Vary: Cookie, and no view line is logged.
 const CONTACT_TEMPLATE = load('contact/index.html').toString('utf8');
@@ -95,6 +103,10 @@ const ASSETS = {
   '/sdd/turkeyman.mp4': { body: load('sdd/turkeyman.mp4'), type: 'video/mp4' },
   '/sdd/turkeyman-poster.jpg': { body: load('sdd/turkeyman-poster.jpg'), type: 'image/jpeg' },
 };
+for (const name of ['plaza.jpg', 'opening.jpg', 'city-map.jpg', 'mad-platter.jpg']) {
+  const rel = 'blog/' + BLOG_POST_SLUG + '/' + name;
+  ASSETS['/' + rel] = { body: load(rel), type: 'image/jpeg' };
+}
 
 // --- Crawler detection --------------------------------------------------------
 // The one place crawler detection lives: a request counts as a crawler when
@@ -837,6 +849,13 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === '/sdd/') return serveUntracked(req, res, SDD_PAGE);
   if (pathname === '/sdd/whitepaper/') return serveUntracked(req, res, SDD_WHITEPAPER);
+
+  if (pathname === '/blog' || Object.hasOwn(BLOG_POSTS, pathname + '/')) {
+    res.writeHead(301, { Location: pathname + '/', 'Content-Length': 0 });
+    return res.end();
+  }
+  if (pathname === '/blog/') return serveUntracked(req, res, BLOG_INDEX);
+  if (Object.hasOwn(BLOG_POSTS, pathname)) return serveUntracked(req, res, BLOG_POSTS[pathname]);
 
   const asset = ASSETS[pathname];
   if (asset) return serveAsset(req, res, asset);

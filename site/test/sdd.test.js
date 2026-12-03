@@ -309,17 +309,18 @@ test('flow 6: the five pages each carry exactly one About SDD footer link; A and
     );
   }
 
-  // Identical words and position on A and B: the same anchor, directly after
-  // the Professional services link, last in the footer on both pages.
+  // Identical words and position on A and B: the same anchor, last in the
+  // footer on both pages, after the Professional services and Blog links.
   for (const rel of ['a/index.html', 'b/index.html']) {
     const html = readSite(rel);
     const footer = html.slice(html.indexOf('<footer>'));
     const anchors = [...footer.matchAll(/<a href="[^"]*"[^>]*>[^<]*<\/a>/g)].map((m) => m[0]);
     assert.equal(anchors[anchors.length - 1], SDD_LINK, rel + ': About SDD is the last footer link');
+    assert.equal(anchors[anchors.length - 2], '<a href="/blog/">Blog</a>', rel + ': it follows the Blog link');
     assert.equal(
-      anchors[anchors.length - 2],
+      anchors[anchors.length - 3],
       '<a href="/contact/">Professional services</a>',
-      rel + ': it follows the Professional services link'
+      rel + ': Blog follows the Professional services link'
     );
   }
 });

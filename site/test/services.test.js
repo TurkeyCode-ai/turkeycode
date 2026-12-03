@@ -167,6 +167,7 @@ test('the pages differ from their pre-phase fixtures only by the block, its CSS 
         additions.SERVICES_BLOCK,
         additions.FOOTER_LINK_A,
         additions.FOOTER_LINK_SDD_A,
+        additions.FOOTER_LINK_BLOG_A,
       ]),
       fs.readFileSync(refA, 'utf8'),
       'page A minus the additions is the reference site'
@@ -178,6 +179,7 @@ test('the pages differ from their pre-phase fixtures only by the block, its CSS 
       additions.SERVICES_BLOCK,
       additions.FOOTER_LINK_B,
       additions.FOOTER_LINK_SDD_B,
+      additions.FOOTER_LINK_BLOG_B,
     ]),
     fs.readFileSync(path.join(__dirname, 'fixtures', 'b-before-services.html'), 'utf8'),
     'page B minus the additions is the stored fixture'
