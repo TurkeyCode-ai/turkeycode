@@ -570,7 +570,7 @@ turkeycode audit --fix ~/code/payments-api --yes --no-push
 `--fix` works from the latest audit of the repository:
 
 - It refuses when there is no audit, or when HEAD or the working tree differ from what the audit read. Audit again, then fix.
-- It selects findings that are yours (not vendor or platform), that the audit marked fixable by turkeycode, and whose priority is in `--only` (default `broken,P1,P2,P3`). It prints them and asks before starting on a terminal, unless `--yes`. If nothing is selected it says so and exits 0.
+- It selects findings that are yours (not vendor or platform), that the audit marked fixable by turkeycode, that have no deployed counterpart, and whose priority is in `--only` (default `broken,P1,P2,P3`). It prints them and asks before starting on a terminal, unless `--yes`. If nothing is selected it says so and exits 0.
 - Code writes a fix spec next to the audit: the invariants, one section per finding (file, line, excerpt, the change, what to use, the test that shows it is fixed) and an explicit out-of-scope list.
 - It runs an ordinary `turkeycode run` in the repository with that spec, on feature branch `pqc-fix/<run-id>` cut from the branch you are on. Research, plan, build, QA, review and merge work as in any run. `--no-push` and `--no-pr` behave as they do on `run`.
 - Then it audits the branch again and writes `fix-result.json` and a **Fix result** section at the top of the new report: each selected finding resolved or still present, matched by its stable id (or by file and algorithm when the line was edited).
@@ -578,6 +578,8 @@ turkeycode audit --fix ~/code/payments-api --yes --no-push
 What `--fix` may change: TLS and other protocol settings, crypto library and runtime upgrades, replacing MD5, SHA-1, DES, 3DES, RC4 and RSA under 2048 bits with vetted replacements, and crypto agility (putting an algorithm choice in one named place).
 
 What it never changes: signature algorithm migration, key or certificate generation or rotation, anything vendor- or platform-owned, and firmware signing infrastructure. No hand-written cryptography, ever.
+
+It also leaves alone any change that code already running elsewhere has to match. Every finding names its deployed counterpart, if it has one: firmware on devices in the field, an app people have already installed, a partner's system. A server that sends firmware images with an MD5 sum that the boards check is one example: switching the server to SHA-256 alone would break every board already flashed. Such a finding shows **Must change together with** in the report, and the plan asks how both sides roll out.
 
 | Exit code | Meaning |
 |---|---|
@@ -630,6 +632,8 @@ turkey deploy --env .env.production
 4. Puts Caddy in front on ports 80 and 443. Nothing else is published, so the database is not reachable from the internet.
 
 Run `turkey deploy` again to redeploy to the same droplet. Database volumes and the generated database password stay where they are.
+
+Every path your own Dockerfile declares with `VOLUME` (an event log, uploads) gets a named volume on the droplet too, so its data survives `docker compose down` and container rebuilds. A droplet deployed before this keeps its data: the first redeploy copies the old anonymous volume into the named one, keeping owners and permissions.
 
 The first deploy takes about five minutes: DigitalOcean creates the droplet, the droplet installs Docker, then the image builds. A redeploy skips all of that and only rebuilds what changed. For a small Node and Postgres app that was 5 minutes 20 seconds the first time and 17 seconds after.
 
