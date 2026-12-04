@@ -94,7 +94,7 @@ function card(f: AuditFinding, readAtHead: FileAtHead): Block {
       ['Exposure', [f.exposure]],
       ['Data lifetime', [f.lifetime]],
       ['Why', [f.why]],
-      ['Fix', [f.fix.change.trim() || '(not given)', ...(f.fix.use.trim() ? [`. Use: ${f.fix.use.trim()}`] : [])]],
+      ['Fix', [`${f.fix.change.trim().replace(/\.+$/, '') || '(not given)'}${f.fix.use.trim() ? `. Use: ${f.fix.use.trim()}` : ''}`]],
     ],
   };
   return { kind: 'finding', card: c };
