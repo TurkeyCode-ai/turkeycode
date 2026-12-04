@@ -72,10 +72,10 @@ function questions(doc: FindingsDoc): { owner: Inline[][]; vendors: Inline[][] }
   const owner: Inline[][] = [];
   const vendors: Inline[][] = [];
   for (const f of sortFindings(actionable(doc))) {
-    const counterpart = f.fix.deployed_counterpart?.trim();
-    if (f.owner === 'yours' && counterpart) {
-      owner.push([findingLink(f), ` (${f.algorithm}): this must change together with ${counterpart.replace(/\.+$/, '')}. How will both sides roll out, and how long must the old one keep working?`]);
-    } else if (f.owner === 'yours' && f.status === 'needs review') {
+    // Findings with a deployed counterpart get their questions in the
+    // devices section, not here.
+    if (f.fix.deployed_counterpart?.trim()) continue;
+    if (f.owner === 'yours' && f.status === 'needs review') {
       owner.push([findingLink(f), ` (${f.algorithm}): is this in use, and what does it protect? ${f.exposure}`]);
     } else if (f.owner === 'yours' && f.status === 'quantum-vulnerable' && f.lifetime === 'unclear') {
       owner.push([findingLink(f), ` (${f.algorithm}): how long must what this protects stay secret or trusted? The answer decides between P1 and a lower priority.`]);
@@ -99,6 +99,47 @@ function questions(doc: FindingsDoc): { owner: Inline[][]; vendors: Inline[][] }
     vendors.push([`${who === 'platform' ? 'Platform' : 'Vendor'} (${algorithm}): ${ask} Seen at `, ...links]);
   }
   return { owner, vendors };
+}
+
+/** Non-fine findings whose fix must change in step with code already deployed elsewhere. */
+export function deviceFindings(doc: FindingsDoc): AuditFinding[] {
+  return sortFindings(actionable(doc).filter(f => (f.fix.deployed_counterpart ?? '').trim() !== ''));
+}
+
+/**
+ * The devices section: findings with a deployed counterpart and the staged
+ * rollout every one of them needs. The text is fixed; which findings are in
+ * it is the audit session's judgement (deployed_counterpart), never a pattern.
+ */
+function devicesSection(doc: FindingsDoc, idPrefix: string): Section | null {
+  const list = deviceFindings(doc);
+  if (list.length === 0) return null;
+  return {
+    id: `${idPrefix}-devices`,
+    title: 'Plan: devices in the field',
+    blocks: [
+      { kind: 'p', parts: [`These findings must change together with code already running somewhere you cannot update at the same moment: firmware on devices, apps people have installed, partners' systems. Changing one side alone cuts the other off, so audit --fix leaves all of them alone. Size: ${sizeText(list)}.`] },
+      { kind: 'list', items: list.map(f => [findingLink(f), ` (${f.algorithm}): must change together with ${(f.fix.deployed_counterpart ?? '').trim().replace(/\.+$/, '')}.`]) },
+      { kind: 'sub', title: 'A staged rollout', id: `${idPrefix}-devices-rollout` },
+      { kind: 'list', items: [
+        ['Step 0, know what runs where: every device or app reports its version, so you can tell when nothing depends on the old form any more.'],
+        ['Step 1, change the receiving side first: new firmware or a new app version that accepts both the old form and the new one.'],
+        ['Step 2, change the sending side: send both forms, or the new form only to devices that report the new version.'],
+        ['Step 3, retire the old form only when step 0 shows nothing still uses it, and decide what happens to devices that never come back online.'],
+      ] },
+      { kind: 'sub', title: 'Updates and roots of trust', id: `${idPrefix}-devices-trust` },
+      { kind: 'list', items: [
+        ['If updates are not signed, signed updates come before any algorithm change: a manifest with a SHA-256 hash, a version the device refuses to go below, and an algorithm and key id so the next change is a setting. Where the signing key lives decides what a compromised server can do.'],
+        ['Hardware roots of trust (secure boot keys in fuses or ROM) usually cannot change after a device ships, and are not post-quantum on most chips today. Decide them for new units; do not retrofit fielded devices over the air. The NSA advisory singles out firmware signatures and hardware roots of trust for this reason.'],
+      ] },
+      { kind: 'sub', title: 'Questions', id: `${idPrefix}-devices-questions` },
+      { kind: 'list', items: [
+        ['Which versions are in the field now, and how many devices have not checked in for months?'],
+        ['Where does the update signing key live, and who or what can use it?'],
+        ['How long must the old form keep working, and what happens to devices that never update?'],
+      ] },
+    ],
+  };
 }
 
 /**
@@ -143,10 +184,12 @@ export function planSections(doc: FindingsDoc, idPrefix = 'plan'): Section[] {
   ];
 
   const q = questions(doc);
+  const devices = devicesSection(doc, idPrefix);
   const fixable = fixableFindings(doc);
   const total = sizeOf(findings.filter(f => f.priority !== 'none'));
   return [
     { id: idPrefix, title: 'Plan', blocks },
+    ...(devices ? [devices] : []),
     { id: `${idPrefix}-agility`, title: 'Plan: crypto agility', blocks: agilityBlocks },
     {
       id: `${idPrefix}-questions`,

@@ -175,6 +175,11 @@ ${repair}
 ### Priority rules
 
 - **broken**: anything classically broken (${reference.classicallyBroken.join(', ')}, RSA under 2048 bits). Status "classically broken". These are listed first.
+- **broken** also covers cryptography that is switched off or bypassed, because then the algorithm does not matter: TLS or SSH without certificate or host-key verification (for example \`setInsecure()\`, \`rejectUnauthorized: false\`, \`verify=False\`, a TLS client given no CA or fingerprint), credentials, tokens or code sent in plaintext over a network others can reach, and update or code-loading paths that install an image without verifying a signature. Name what is bypassed in \`algorithm\` (for example "TLS without certificate verification", "none (unsigned update)"), use category "protocol configuration" or "signature", and say in \`why\` who could exploit it. Judge from the code whether the network is really reachable by others; a test fixture or a loopback-only dev server is not.
+
+### Update and code-loading paths
+
+For every path in the repository that installs firmware or code (over-the-air firmware updates, auto-updaters, plugin or package loaders that fetch at run time), report one finding at the line that accepts the image, saying how it is verified: a signature (which algorithm), a hash only (which hash, and where the expected value comes from), or nothing. A hash that arrives over the same channel as the image, or over a channel that is not authenticated, is not verification. This is the "firmware validation" inventory the NSA advisory asks for.
 - **P1**: quantum-vulnerable key exchange or encryption protecting long-lived data (harvest now, decrypt later).
 - **P2**: quantum-vulnerable signatures and certificates the project owns.
 - **P3**: any other quantum-vulnerable use.

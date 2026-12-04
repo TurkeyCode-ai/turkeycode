@@ -133,10 +133,16 @@ describe('post-quantum reference', () => {
     }
     const ids = PQC_FACTS.map(f => f.id);
     for (const id of ['nist-ir-8547-deprecated-2030', 'nist-ir-8547-disallowed-2035', 'federal-hva-key-establishment-2030',
-      'federal-hva-signatures-2031', 'ml-kem-768-default', 'hybrid-x25519mlkem768', 'harvest-now-decrypt-later', 'classically-broken']) {
+      'federal-hva-signatures-2031', 'ml-kem-768-default', 'hybrid-x25519mlkem768', 'harvest-now-decrypt-later', 'classically-broken',
+      'defeated-cryptography', 'nsa-pqc-advisory-2026']) {
       expect(ids).toContain(id);
     }
     expect(PQC_FACTS.find(f => f.id === 'nist-ir-8547-disallowed-2035')!.note).toMatch(/confirm.*2035.*hybrid/i);
+    const nsa = PQC_FACTS.find(f => f.id === 'nsa-pqc-advisory-2026')!;
+    expect(nsa.sourceKind).toBe('primary');
+    expect(nsa.sources[0]).toMatch(/^https:\/\/www\.nsa\.gov\//);
+    expect(nsa.statement).toMatch(/firmware validation/);
+    expect(PQC_FACTS.find(f => f.id === 'defeated-cryptography')!.sources).toContain('https://csrc.nist.gov/pubs/sp/800/193/final');
     expect(PQC_REPLACEMENTS.map(r => r.name)).toEqual(['ML-KEM', 'ML-DSA', 'SLH-DSA']);
     expect(PQC_REPLACEMENTS[0].recommendedDefault).toBe('ML-KEM-768');
   });
