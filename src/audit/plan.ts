@@ -26,9 +26,13 @@ const PLAN_GROUPS: Array<{ priority: FindingPriority; title: string; lead: strin
 
 const actionable = (doc: FindingsDoc) => doc.findings.filter(f => f.status !== 'fine');
 
-/** Items `audit --fix` would take on: yours, marked turkeycode_can_fix, and not fine. */
+/**
+ * Items `audit --fix` would take on with its default --only: yours, marked
+ * turkeycode_can_fix, not fine, not a signature and prioritised (the same
+ * rule as selectFindings in fix-select.ts).
+ */
 export function fixableFindings(doc: FindingsDoc): AuditFinding[] {
-  return sortFindings(doc.findings.filter(f => f.owner === 'yours' && f.fix.turkeycode_can_fix && f.status !== 'fine'));
+  return sortFindings(doc.findings.filter(f => f.owner === 'yours' && f.fix.turkeycode_can_fix && f.status !== 'fine' && f.category !== 'signature' && f.priority !== 'none'));
 }
 
 /**

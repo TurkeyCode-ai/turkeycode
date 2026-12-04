@@ -104,6 +104,6 @@ export function selectFindings(findings: AuditFinding[], only: readonly FixPrior
   const wanted = new Set<FindingPriority>(only);
   const order = (p: FindingPriority) => FIX_PRIORITIES.indexOf(p as FixPriority);
   return findings
-    .filter(f => f.owner === 'yours' && f.fix?.turkeycode_can_fix === true && f.category !== 'signature' && wanted.has(f.priority))
+    .filter(f => f.owner === 'yours' && f.fix?.turkeycode_can_fix === true && f.status !== 'fine' && f.category !== 'signature' && wanted.has(f.priority))
     .sort((a, b) => order(a.priority) - order(b.priority) || a.file.localeCompare(b.file) || (a.line ?? 0) - (b.line ?? 0));
 }
