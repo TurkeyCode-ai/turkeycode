@@ -155,7 +155,7 @@ test('the post-quantum post is served with its references, untracked', async () 
   assert.equal(res.status, 200);
   assert.equal(res.headers['set-cookie'], undefined);
   const html = res.body.toString('utf8');
-  assert.ok(html.includes('<h1>Auditing a codebase for quantum computers</h1>'));
+  assert.ok(html.includes('<h1>A post-quantum security audit for your codebase</h1>'));
   assert.ok(html.includes('https://csrc.nist.gov/pubs/ir/8547/final'), 'cites NIST IR 8547');
   assert.ok(html.includes('<a href="/contact/">Get in touch</a>'));
   assert.ok(!html.includes('/t.js'), 'no tracker');
@@ -167,11 +167,11 @@ test('the post-quantum post is served with its references, untracked', async () 
 
 test('the post-quantum post has a link preview image, served as a PNG', async () => {
   const html = (await request(PQC_POST)).body.toString('utf8');
-  const og = 'https://turkeycode.ai' + PQC_POST + 'og.png';
+  const og = 'https://turkeycode.ai' + PQC_POST + 'og.png?v=2';
   assert.ok(html.includes('<meta property="og:image" content="' + og + '">'), 'og:image');
   assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), 'twitter card');
   assert.ok(html.includes('<meta name="twitter:image" content="' + og + '">'), 'twitter:image');
-  const res = await request(PQC_POST + 'og.png');
+  const res = await request(PQC_POST + 'og.png?v=2');
   assert.equal(res.status, 200);
   assert.equal(res.headers['content-type'], 'image/png');
   assert.equal(res.body.subarray(1, 4).toString('latin1'), 'PNG');
