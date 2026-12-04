@@ -22,6 +22,9 @@ export const CODEX_BACKEND: AgentBackendSpec = {
   // turkeycode prompts (re-embedded transcripts, phase context) can be large.
   promptDelivery: 'stdin',
   stdinSentinelArg: '-',
+  // No 'read' tool set: this CLI has no flag that limits a session to named
+  // tools, so an audit session on it is guarded only by the orchestrator's
+  // git read-only check (the working tree must be unchanged afterwards).
   modelFlag: '-m',
   env: {
     apiKeyVar: 'OPENAI_API_KEY',

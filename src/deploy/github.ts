@@ -7,7 +7,7 @@
 
 import { execSync } from "child_process";
 import { existsSync } from "fs";
-import { join, basename } from "path";
+import { join } from "path";
 
 interface GitHubDeliverOptions {
   projectDir: string;

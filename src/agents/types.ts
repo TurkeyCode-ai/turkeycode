@@ -166,6 +166,7 @@ export const PHASE_TIERS: Record<string, keyof AgentModels['tiers']> = {
   'polish': 'medium',
   'simulate-spec': 'high',
   'simulate-fix': 'high',
+  'audit': 'high',
 };
 
 /**

@@ -26,6 +26,9 @@ export const CLAUDE_BACKEND: AgentBackendSpec = {
     // about 9,000 tokens of fixed context per turn instead of about 23,000.
     'core': ['Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep'],
     'core+web': ['Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'WebSearch', 'WebFetch'],
+    // Audit sessions: read and run commands, never edit, write or reach the
+    // web. Bash can still write, so the audit also checks git stays clean.
+    'read': ['Bash', 'Read', 'Glob', 'Grep'],
   },
   // One JSON event per line, ending in a result event with the session's
   // token totals and cost (needs --verbose, which baseArgs already passes).

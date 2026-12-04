@@ -8,7 +8,7 @@
 import { existsSync, writeFileSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { execSync, execFileSync, spawn } from 'child_process';
-import type { ProjectDetection, Features, Runtime, Stack } from './detect';
+import type { ProjectDetection } from './detect';
 
 const COMPOSE_FILE = 'docker-compose.turkeycode.yml';
 

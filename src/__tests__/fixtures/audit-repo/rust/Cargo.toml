@@ -1,0 +1,9 @@
+[package]
+name = "audit-fixture"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ring = "0.17.7"
+serde = { version = "1.0", features = ["derive"] }
+rustls = { version = "0.22.2", default-features = false }

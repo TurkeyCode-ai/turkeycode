@@ -35,6 +35,14 @@ turkeycode status
 # Reset: clears state, the plan and the phases/qa/reviews/polish folders.
 # Keeps spec, scope, persona, audit log and screenshots.
 turkeycode reset --force
+
+# Post-quantum readiness audit of a git repository root (read-only).
+# Output in ~/.turkeycode/audits/<project>/<run-id>/: findings.json, index.html, README.md, plan.md
+turkeycode audit [path]
+
+# Fix the latest audit's fixable findings: a normal run on branch pqc-fix/<run-id>,
+# then a re-audit and fix-result.json. Refuses with no audit or a moved HEAD/tree.
+turkeycode audit --fix [path] [--only broken,P1,P2,P3] [--yes] [--no-push] [--no-pr]
 ```
 
 ## Flow
@@ -167,7 +175,21 @@ src/
 │   ├── code-review.ts
 │   ├── aar.ts
 │   ├── polish.ts     # Repo-wide warning cleanup (defer-warnings pass)
-│   └── simulate-fix.ts # Revise after simulation (working-set results only)
+│   ├── simulate-fix.ts # Revise after simulation (working-set results only)
+│   └── audit.ts      # The pqc audit session and its one repair prompt (read tools only)
+├── audit/            # Post-quantum audit (`turkeycode audit`). Not src/audit.ts, the run's audit LOG
+│   ├── index.ts      # runAudit: snapshot, inventory, session, gates, findings.json, reports
+│   ├── paths.ts      # ~/.turkeycode/audits/<project>/<run-id>/ and the 'latest' file
+│   ├── inventory.ts, manifests.ts, keys.ts  # What code finds first: libraries, key files, candidates
+│   ├── pqc-reference.ts # Dated reference facts (vulnerable, broken, replacements)
+│   ├── schemas.ts    # Finding contract, stable ids, schema gate
+│   ├── evidence.ts   # Evidence gate: cited file and line must match at the audited commit
+│   ├── mask.ts       # Secret masker; every output goes through writeMasked
+│   ├── readonly.ts   # HEAD + git status snapshots: the read-only gate
+│   ├── report-model.ts, report.ts, plan.ts  # README.md, index.html, plan.md rendered by code
+│   ├── fix-select.ts # --fix: latest audit, stale-audit refusal, selection, --only
+│   ├── fix-spec.ts   # --fix: the fix spec, written by code (invariants, findings, out of scope)
+│   └── fix.ts        # --fix: confirm, `run` on pqc-fix/<run-id>, re-audit, fix-result.json
 ├── simulate/         # Simulated visitors (SDD). Runs the external `sdd` engine
 │   ├── index.ts      # runSimulation: skip checks, study, throwaway copy, report
 │   ├── generate.ts   # One session derives the study from specs.md
@@ -215,6 +237,8 @@ src/
 7a. **Lean sessions**: sessions run unattended with permission prompts off, so on backends that support it they do not load the user's own MCP servers (mail, files, payments). Servers named in `TURKEYCODE_KEEP_MCP` or `keepMcpServers` in `~/.turkeycode/config.json` are kept, through a generated config under `~/.turkeycode/session-mcp/` that never lives in a project. The blind visual reviewer keeps none. Sessions that only read, test, review or fix also get a short tool list (`toolSet: 'core'`, or `'core+web'` for research); build, scope, simulate and AAR sessions keep every tool. This cuts the context every turn re-reads.
 
 8. **Simulation is a measurement, not a gate**: `--simulate` runs the SDD engine (the separate `sdd-engine` package, found on PATH like an agent CLI) against a throwaway copy of the finished app and writes a report. It never fails a run: a missing engine, Docker or `claude` CLI is a skip. The study (visitors, questions, tasks, thresholds) is derived from `specs.md` by one session and lives in `~/.turkeycode/sim/<project>/`, **outside the repo**, so the held-back visitors are never in reach of a session that builds or revises the app. Only the report is written inside the project, with the held-back set as rates only. `--simulate-loop` adds revise iterations: the fix session sees working-set results only, a change that breaks the build is reverted before it is simulated, and a change is kept only if the working-set score improved. The scores are uncalibrated and every report says so.
+
+9. **The audit only reads, and code has the last word**: `turkeycode audit` refuses anything but a git repository root, snapshots HEAD and `git status` before and after every session, and fails if anything changed. Its output lives in `~/.turkeycode/audits/`, outside the repo, and nothing leaves the machine (no push, no PR, no web tools, no user MCP servers). The session only proposes findings: code checks each against the repository at the audited commit (dropped ones are listed, never hidden), masks secrets in every file written, and renders the report itself. `--fix` is not a second phase loop: code writes a spec from the selected findings, the ordinary `run` path builds it on feature branch `pqc-fix/<run-id>`, and a fresh audit of that branch decides, by stable id, which findings were resolved. Exit 0 only when every one was.
 
 ## Environment Variables
 

@@ -17,6 +17,9 @@ export const OPENCODE_BACKEND: AgentBackendSpec = {
   binary: 'opencode',
   baseArgs: ['run', '--auto'],
   promptDelivery: 'arg',
+  // No 'read' tool set: this CLI has no flag that limits a session to named
+  // tools, so an audit session on it is guarded only by the orchestrator's
+  // git read-only check (the working tree must be unchanged afterwards).
   modelFlag: '-m',
   env: {
     // Provider keys depend on the user's opencode config; pass everything

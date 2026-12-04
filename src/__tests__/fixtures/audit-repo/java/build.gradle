@@ -1,0 +1,5 @@
+dependencies {
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.5'
+    implementation("com.google.guava:guava:33.0.0-jre")
+    runtimeOnly group: 'org.bouncycastle', name: 'bcpkix-jdk18on', version: '1.77'
+}

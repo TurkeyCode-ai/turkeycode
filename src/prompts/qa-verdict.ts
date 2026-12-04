@@ -60,7 +60,6 @@ export function buildQaVerdictPrompt(
       try {
         const prevVerdict = JSON.parse(readFileSync(prevVerdictPath, 'utf-8'));
         const prevBlockers = prevVerdict.blockers || [];
-        const prevWarnings = prevVerdict.warnings || [];
         const prevFiltered = prevVerdict.filteredOutOfScope || [];
         previousVerdictContext = `
 ---
