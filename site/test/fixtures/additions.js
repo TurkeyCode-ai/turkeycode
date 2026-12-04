@@ -50,6 +50,9 @@ const FOOTER_LINK_BLOG_B =
   '    <p><a href="/blog/">Blog</a></p>\n';
 
 // Remove each chunk from html, throwing unless it appears exactly once.
+const FAVICON_LINKS =
+  '<link rel="icon" href="/favicon.ico" sizes="32x32">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n';
+
 function strip(html, chunks) {
   for (const chunk of chunks) {
     const first = html.indexOf(chunk);
@@ -65,6 +68,7 @@ function strip(html, chunks) {
 }
 
 module.exports = {
+  FAVICON_LINKS,
   FOOTER_LINK_BLOG_A,
   FOOTER_LINK_BLOG_B,
   SERVICES_CSS,

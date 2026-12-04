@@ -276,7 +276,9 @@ test('HEAD requests and favicon never log views', async () => {
   const h2 = await request('/a/', { method: 'HEAD' });
   assert.equal(h2.status, 200);
   const fav = await request('/favicon.ico');
-  assert.equal(fav.status, 404);
+  assert.equal(fav.status, 200);
+  assert.equal(fav.headers['content-type'], 'image/x-icon');
+  for (const icon of ['/favicon.svg', '/apple-touch-icon.png']) assert.equal((await request(icon)).status, 200, icon);
   assert.equal(logLines().length, before, 'no view lines from HEAD or favicon');
 });
 

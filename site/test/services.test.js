@@ -186,7 +186,7 @@ test('the pages differ from their pre-phase fixtures only by the block, its CSS 
   );
   const writeup = readSite('how-it-was-tested/index.html');
   assert.equal(
-    additions.strip(writeup, [additions.FOOTER_LINK_WRITEUP, additions.FOOTER_LINK_SDD_WRITEUP]),
+    additions.strip(writeup, [additions.FOOTER_LINK_WRITEUP, additions.FOOTER_LINK_SDD_WRITEUP, additions.FAVICON_LINKS]),
     fs.readFileSync(path.join(__dirname, 'fixtures', 'writeup-before-services.html'), 'utf8'),
     'the write-up minus the footer link is the stored fixture'
   );
