@@ -109,6 +109,9 @@ for (const name of ['plaza.jpg', 'opening.jpg', 'city-map.jpg', 'mad-platter.jpg
   const rel = 'blog/' + BLOG_POST_SLUG + '/' + name;
   ASSETS['/' + rel] = { body: load(rel), type: 'image/jpeg' };
 }
+ASSETS['/favicon.svg'] = { body: load('favicon.svg'), type: 'image/svg+xml' };
+ASSETS['/favicon.ico'] = { body: load('favicon.ico'), type: 'image/x-icon' };
+ASSETS['/apple-touch-icon.png'] = { body: load('apple-touch-icon.png'), type: 'image/png' };
 ASSETS['/blog/auditing-for-quantum-computers/og.png'] = { body: load('blog/auditing-for-quantum-computers/og.png'), type: 'image/png' };
 
 // --- Crawler detection --------------------------------------------------------
