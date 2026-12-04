@@ -209,3 +209,52 @@ test('HEAD on the post sends headers and no body', async () => {
   assert.equal(res.status, 200);
   assert.equal(res.body.length, 0);
 });
+
+// --- Blog view log -------------------------------------------------------------
+
+function blogLines() {
+  const f = path.join(path.dirname(logFile), 'blog.log');
+  if (!fs.existsSync(f)) return [];
+  return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean);
+}
+
+async function blogLinesAfter(before, n = 1, ms = 2000) {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    const lines = blogLines();
+    if (lines.length >= before + n) return lines.slice(before);
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  return blogLines().slice(before);
+}
+
+test('a blog view by a person is logged with the post and a fixed source, nothing else', async () => {
+  const cases = [
+    [PQC_POST + '?src=li', {}, 'linkedin'],
+    [PQC_POST, { Referer: 'https://t.co/abc123' }, 'x'],
+    [PQC_POST, { Referer: 'https://www.google.com/search?q=secret+query' }, 'search'],
+    [PQC_POST, { Referer: 'https://www.linkedin.com/feed/' }, 'linkedin'],
+    [PQC_POST, { Referer: 'https://evil.example/<script>' }, 'other'],
+    [PQC_POST + '?src=<script>', {}, 'direct'],
+    ['/blog/', {}, 'direct'],
+  ];
+  for (const [p, headers, source] of cases) {
+    const before = blogLines().length;
+    await request(p, { headers });
+    const [line] = await blogLinesAfter(before);
+    const slug = p.startsWith('/blog/?') || p === '/blog/' ? 'index' : 'auditing-for-quantum-computers';
+    assert.match(line, new RegExp('^\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z ' + slug + ' ' + source + '$'), p + ' ' + JSON.stringify(headers));
+  }
+  const all = blogLines().join('\n');
+  for (const leak of ['secret', 'evil', 'script', 'abc123', '127.0.0.1', 'Mozilla']) assert.ok(!all.includes(leak), 'no client text: ' + leak);
+});
+
+test('crawlers and HEAD requests are not counted as blog views, and the A/B log is untouched', async () => {
+  const before = blogLines().length;
+  const events = logLines().length;
+  await request(PQC_POST, { headers: { 'User-Agent': 'Googlebot/2.1' } });
+  await request(PQC_POST, { method: 'HEAD' });
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(blogLines().length, before, 'no blog line');
+  assert.equal(logLines().length, events, 'no event log line');
+});

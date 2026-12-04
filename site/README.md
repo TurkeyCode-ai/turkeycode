@@ -86,6 +86,25 @@ silently dropped (serving never fails because of logging).
 
 Without Docker: `PORT=3000 LOG_FILE=./events.log node server.js`.
 
+## Blog view log
+
+Each blog page view by a person (not a crawler, not a HEAD request) appends one
+line to `$BLOG_LOG_FILE` (default: `blog.log` next to `$LOG_FILE`):
+
+```
+<ISO-8601 UTC timestamp> <post slug|index> <linkedin|x|search|hn|reddit|github|email|site|other|direct>
+```
+
+The source comes from `?src=` on links we post (`li`, `x`, `hn`, `gh`, `rd`,
+`email`), else from the Referer's host, matched against a fixed list. Every
+field is one of our own values: no IP, user agent, cookie, URL or query text is
+written. The blog pages still set no cookie and run no script. Report:
+
+```
+sh blog-stats.sh [--daily] [logfile]
+docker exec turkeycode-ai-app-1 sh /app/blog-stats.sh
+```
+
 ## Event log
 
 Events are appended to `$LOG_FILE` (default `/data/events.log`), one line per
