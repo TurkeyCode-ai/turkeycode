@@ -80,6 +80,7 @@ const BLOG_INDEX = load('blog/index.html');
 const BLOG_POST_SLUG = 'writing-a-game-with-turkeycode';
 const BLOG_POSTS = {
   ['/blog/' + BLOG_POST_SLUG + '/']: load('blog/' + BLOG_POST_SLUG + '/index.html'),
+  '/blog/auditing-for-quantum-computers/': load('blog/auditing-for-quantum-computers/index.html'),
 };
 
 // The contact pages are served the same to every visitor: no cookie is ever
