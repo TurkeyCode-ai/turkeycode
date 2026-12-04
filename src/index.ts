@@ -664,6 +664,59 @@ program
     console.log('');
   });
 
+// ==================== AUDIT COMMAND ====================
+program
+  .command('audit [path]')
+  .description('Post-quantum readiness audit: every use of cryptography in a git repository, read-only (output in ~/.turkeycode/audits/)')
+  .option('-a, --agent <id>', 'Agent backend for the audit session')
+  .option('--verbose', 'Show agent session output')
+  .addHelpText('after', `
+The audit never changes the repository: HEAD and git status are compared before
+and after, and any difference fails the audit. It never pushes, opens a pull
+request or sends anything to an outside service. Findings go to
+~/.turkeycode/audits/<project>/<run-id>/findings.json.`)
+  .action(async (pathArg: string | undefined, options) => {
+    const { existsSync, mkdirSync, statSync } = await import('fs');
+    const target = resolve(pathArg ?? process.cwd());
+    if (!existsSync(target) || !statSync(target).isDirectory()) {
+      console.error(`❌ Not a folder: ${target}`);
+      console.error('   Usage: turkeycode audit [path-to-git-repository]');
+      process.exit(2);
+    }
+    const { assertAuditableRepo, auditHome, defaultAuditDeps, renderAuditSummary, runAudit } = await import('./audit/index');
+    try {
+      assertAuditableRepo(target);
+    } catch (err) {
+      console.error(`❌ ${(err as Error).message}`);
+      process.exit(2);
+    }
+    activateAgent(options.agent);
+    // Sessions log to .turkey/ under the current folder: keep that out of the audited repository.
+    const home = auditHome(target);
+    mkdirSync(home, { recursive: true });
+    process.chdir(home);
+    const { createSpawner } = await import('./spawner');
+
+    console.log('');
+    console.log(`  Auditing ${target} (read-only)`);
+    console.log('');
+    const outcome = await runAudit(target, defaultAuditDeps(createSpawner({ verbose: options.verbose })), {
+      log: line => console.log(line),
+    });
+    console.log('');
+    if (outcome.status === 'failed') {
+      console.error(`  ❌ Audit failed. ${outcome.reason}`);
+      if (outcome.runDir) console.error(`  Run folder: ${outcome.runDir}`);
+      console.log('');
+      process.exit(1);
+    }
+    for (const line of renderAuditSummary(outcome.doc)) console.log(line);
+    console.log('');
+    console.log(`  Run folder: ${outcome.runDir}`);
+    console.log(`  Findings: ${outcome.findingsPath}`);
+    console.log('');
+  });
+
 // ==================== DEPLOY COMMAND ====================
 program
   .command('deploy')

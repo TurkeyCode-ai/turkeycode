@@ -235,3 +235,22 @@ export const PQC_FACTS: PqcFact[] = [
 export function pqcFact(id: string): PqcFact | undefined {
   return PQC_FACTS.find(f => f.id === id);
 }
+
+/** Everything above in one value, as the audit prompt takes it. */
+export interface PqcReference {
+  asOf: string;
+  facts: PqcFact[];
+  replacements: ReplacementAlgorithm[];
+  quantumVulnerable: readonly string[];
+  classicallyBroken: readonly string[];
+}
+
+export function pqcReference(): PqcReference {
+  return {
+    asOf: PQC_REFERENCE_AS_OF,
+    facts: PQC_FACTS,
+    replacements: PQC_REPLACEMENTS,
+    quantumVulnerable: QUANTUM_VULNERABLE_PUBLIC_KEY,
+    classicallyBroken: CLASSICALLY_BROKEN,
+  };
+}
