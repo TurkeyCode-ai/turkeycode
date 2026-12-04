@@ -160,6 +160,21 @@ export const PQC_FACTS: PqcFact[] = [
     sourceKind: 'primary',
   }),
   fact({
+    id: 'defeated-cryptography',
+    topic: 'threat',
+    statement: 'Cryptography that is switched off or bypassed protects nothing, whatever the algorithm: TLS without server certificate validation, credentials or code sent in plaintext over a network others can reach, and firmware or software updates installed without verifying a signature. These are broken today, independent of quantum computing.',
+    sources: ['https://csrc.nist.gov/pubs/sp/800/52/r2/final', 'https://csrc.nist.gov/pubs/sp/800/193/final'],
+    sourceKind: 'primary',
+  }),
+  fact({
+    id: 'nsa-pqc-advisory-2026',
+    topic: 'threat',
+    statement: 'In December 2026 the NSA advised owners, operators and vendors of National Security Systems to immediately accelerate the transition to post-quantum cryptography, citing responsibly disclosed discoveries that affect some cryptographic systems in use as well as quantum computing. Its first actions: inventory cryptographic dependencies including public-key algorithms, digital signatures and firmware validation; prioritise quantum-resistant firmware signatures and hardware roots of trust, which may be hard or impossible to update after acquisition; plan transitions for fielded equipment; and ensure cryptographic agility.',
+    sources: ['https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/'],
+    sourceKind: 'primary',
+    note: 'The press release is undated on the page; the companion advisory is "Immediate Actions to Push Toward Post-Quantum".',
+  }),
+  fact({
     id: 'harvest-now-decrypt-later',
     topic: 'threat',
     statement: 'Harvest now, decrypt later: traffic and data encrypted with quantum-vulnerable key establishment can be recorded today and decrypted once a capable quantum computer exists, so key establishment protecting long-lived secrets is the most urgent to migrate.',

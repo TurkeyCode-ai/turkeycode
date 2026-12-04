@@ -553,11 +553,15 @@ Everything goes to `~/.turkeycode/audits/<project>/<run-id>/`, outside the repos
 |---|---|
 | `index.html` | The report: one static file, readable from disk |
 | `README.md` | The same report in Markdown |
-| `plan.md` | The fix order: what to do first, crypto-agility spots, questions for the owner and vendors, what `--fix` would take on |
+| `plan.md` | The fix order: what to do first, devices in the field, crypto-agility spots, questions for the owner and vendors, what `--fix` would take on |
 | `findings.json` | Every checked finding with a stable id, the audited commit and `git status` |
 | `inventory.json` | The inventory the session started from |
 
 The report opens with a summary for a non-specialist (counts by priority and owner, the three most urgent items), then classically broken uses, your own findings by priority (P1 to P3), vendor and platform findings, dependencies and runtimes, uses that are fine (counted, not listed), what the evidence check dropped, what was not checked, the reference facts it relied on, and the plan. Every finding has a card with its file, line, a three-line excerpt, why it matters and the fix.
+
+"Classically broken" covers more than old algorithms. Cryptography that is switched off or bypassed counts too, because then the algorithm does not matter: TLS without certificate verification, credentials or code sent in plaintext over a network others can reach, and update paths that install an image without checking a signature. Every path that installs firmware or code gets a finding saying how the image is verified (a signature, a hash only, or nothing), which is the firmware-validation inventory the NSA's December 2026 advisory asks for.
+
+When findings have a deployed counterpart (firmware on devices, installed apps, partners' systems), the plan gets a **Devices in the field** section: those findings, a staged rollout that never cuts a device off (know what runs where, change the receiving side first, then the sending side, retire the old form last), what to decide about update signing and hardware roots of trust, and the questions to answer first.
 
 ### Fixing with `--fix`
 

@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import type { FindingsDoc } from '../audit/index';
 import { findingId, type AuditFinding } from '../audit/schemas';
 import { renderHtml, renderReadme, findingExcerpt, maskedLines, placeOf } from '../audit/report';
-import { renderPlan, fixableFindings, agilityList } from '../audit/plan';
+import { renderPlan, fixableFindings, agilityList, deviceFindings } from '../audit/plan';
 import { CLOSING_LINE } from '../audit/report-model';
 import { pqcReference } from '../audit/pqc-reference';
 
@@ -261,13 +261,34 @@ describe('pqc audit: a fix with a deployed counterpart', () => {
   });
   const doc = { ...DOC, findings: [boards, ...FINDINGS.slice(1)] };
 
-  it('shows the counterpart on the finding, asks how both sides roll out, and keeps it off the --fix list', () => {
+  it('shows the counterpart on the finding and keeps it off the --fix list', () => {
     const readme = renderReadme(doc, ctx);
     expect(readme).toContain('Must change together with');
     expect(readme).toContain('firmware on boards in the field');
-    const plan = renderPlan(doc);
-    expect(plan).toMatch(/must change together with firmware on boards in the field, which checks images with Update\.setMD5\. How will both sides roll out/);
     expect(fixableFindings(doc).map(x => x.id)).not.toContain(boards.id);
+    expect(deviceFindings(doc).map(x => x.id)).toEqual([boards.id]);
+  });
+
+  it('gives the plan a devices section with the finding, the staged rollout and the questions, before crypto agility', () => {
+    const plan = renderPlan(doc);
+    expect(plan).toContain('## Plan: devices in the field');
+    expect(plan).toMatch(/must change together with firmware on boards in the field, which checks images with Update\.setMD5\./);
+    for (const step of ['Step 0, know what runs where', 'Step 1, change the receiving side first', 'Step 2, change the sending side', 'Step 3, retire the old form']) {
+      expect(plan).toContain(step);
+    }
+    expect(plan).toContain('Where does the update signing key live');
+    expect(plan).toMatch(/Hardware roots of trust .* do not retrofit fielded devices over the air/);
+    expect(plan.indexOf('## Plan: devices in the field')).toBeLessThan(plan.indexOf('## Plan: crypto agility'));
+    // Its questions live in the devices section, not again among the owner's questions.
+    const owner = plan.slice(plan.indexOf('### For the owner'), plan.indexOf('### For vendors'));
+    expect(owner).not.toContain(boards.id);
+    // The same section is in the report's HTML, with its own anchor.
+    expect(renderHtml(doc, ctx)).toContain('id="plan-devices"');
+  });
+
+  it('has no devices section when no finding has a deployed counterpart', () => {
+    expect(PLAN).not.toContain('devices in the field');
+    expect(deviceFindings(DOC)).toEqual([]);
   });
 });
 

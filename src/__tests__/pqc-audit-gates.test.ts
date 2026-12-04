@@ -228,6 +228,12 @@ describe('runAudit gates over a temp repository', () => {
     expect(opts.prompt).toContain('"deployed_counterpart": ""');
     expect(opts.prompt).toContain('Update.setMD5');
     expect(opts.prompt).toMatch(/false whenever `deployed_counterpart` is not empty/);
+    // Bypassed cryptography is broken, and every update path is inventoried.
+    expect(opts.prompt).toMatch(/\*\*broken\*\* also covers cryptography that is switched off or bypassed/);
+    expect(opts.prompt).toContain('TLS without certificate verification');
+    expect(opts.prompt).toContain('### Update and code-loading paths');
+    expect(opts.prompt).toMatch(/A hash that arrives over the same channel as the image.*is not verification/);
+    expect(opts.prompt).toContain('nsa-pqc-advisory-2026');
 
     const tools = CLAUDE_BACKEND.toolSets?.read ?? [];
     expect(tools).toEqual(['Bash', 'Read', 'Glob', 'Grep']);
