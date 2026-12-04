@@ -152,6 +152,21 @@ async function readlineConfirm(question: string): Promise<boolean> {
 }
 
 /**
+ * The `turkeycode run` arguments for a fix. Always --allow-warnings: phases
+ * gate on blockers only and there is no polish pass, because polish cleans
+ * warnings across the whole repository, and a fix branch must carry only the
+ * fix. Warnings QA reports stay in its verdicts for the reviewer.
+ */
+export function fixRunArgs(cliPath: string, req: FixRunRequest): string[] {
+  const args = [cliPath, 'run', req.description, '--spec', req.specFile, '--feature', req.featureBranch, '--base', req.base, '--allow-warnings'];
+  if (req.noPush) args.push('--no-push');
+  if (req.noPr) args.push('--no-pr');
+  if (req.verbose) args.push('--verbose');
+  if (req.agent) args.push('--agent', req.agent);
+  return args;
+}
+
+/**
  * The default runner: the `turkeycode run` command itself, as a child
  * process in the target. Same code path as a user typing it (createOrchestrator
  * with specFile, feature, base, noPush, noPr; the run lock; the agent pin),
@@ -162,11 +177,7 @@ async function readlineConfirm(question: string): Promise<boolean> {
 export function cliRunner(cliPath: string = join(__dirname, '..', 'index.js')): FixRunner {
   return {
     run(req) {
-      const args = [cliPath, 'run', req.description, '--spec', req.specFile, '--feature', req.featureBranch, '--base', req.base];
-      if (req.noPush) args.push('--no-push');
-      if (req.noPr) args.push('--no-pr');
-      if (req.verbose) args.push('--verbose');
-      if (req.agent) args.push('--agent', req.agent);
+      const args = fixRunArgs(cliPath, req);
       return new Promise(res => {
         const child = spawn(process.execPath, args, { cwd: req.workDir, stdio: 'inherit', env: process.env });
         child.on('error', () => res({ exitCode: 1 }));

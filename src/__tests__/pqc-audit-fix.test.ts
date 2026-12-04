@@ -16,7 +16,7 @@ import { runAudit, type FindingsDoc } from '../audit/index';
 import { findingId, type AuditFinding } from '../audit/schemas';
 import { auditIsStale, loadLatestAudit, parseOnly, selectFindings } from '../audit/fix-select';
 import { FIX_NEVER_CHANGE, generateFixSpec } from '../audit/fix-spec';
-import { FIX_RESULT_FILE, matchFindings, runAuditFix, type FixRunRequest, type FixRunner } from '../audit/fix';
+import { FIX_RESULT_FILE, fixRunArgs, matchFindings, runAuditFix, type FixRunRequest, type FixRunner } from '../audit/fix';
 import type { FixResult } from '../audit/report';
 import { renderReadme, renderHtml } from '../audit/report';
 import { AUDIT_DONE_FILE, AUDIT_RAW_FILE } from '../prompts/audit';
@@ -378,5 +378,21 @@ describe('fix result section in the report', () => {
     const html = renderHtml(doc, { readAtHead: () => null, fixResult });
     expect(html).toContain(`href="#${a.id}"`);
     expect(renderReadme(doc, { readAtHead: () => null })).not.toContain('Fix result');
+  });
+});
+
+describe('pqc audit --fix: the run it starts', () => {
+  const req: FixRunRequest = {
+    workDir: '/repo', specFile: '/out/fix-spec.md', description: 'fix', featureBranch: 'pqc-fix/r1', base: 'main',
+    noPush: true, noPr: false, verbose: false,
+  } as FixRunRequest;
+
+  it('always passes --allow-warnings, so no polish pass edits files outside the fix', () => {
+    const args = fixRunArgs('/cli.js', req);
+    expect(args.slice(0, 2)).toEqual(['/cli.js', 'run']);
+    expect(args).toContain('--allow-warnings');
+    expect(args).not.toContain('--strict-phases');
+    expect(args).toEqual(expect.arrayContaining(['--spec', '/out/fix-spec.md', '--feature', 'pqc-fix/r1', '--base', 'main', '--no-push']));
+    expect(args).not.toContain('--no-pr');
   });
 });
