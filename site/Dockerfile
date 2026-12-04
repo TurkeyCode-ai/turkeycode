@@ -8,7 +8,7 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
-COPY server.js stats.sh contact.sh README.md ./
+COPY server.js stats.sh blog-stats.sh contact.sh README.md ./
 COPY site ./site
 
 # The node image ships a non-root "node" user; give it the data volume.

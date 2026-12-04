@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 const LOG_FILE = process.env.LOG_FILE || '/data/events.log';
+const BLOG_LOG_FILE = process.env.BLOG_LOG_FILE || path.join(path.dirname(LOG_FILE), 'blog.log');
 const CONTACT_FILE = process.env.CONTACT_FILE || '/data/contact.jsonl';
 const SITE_DIR = path.join(__dirname, 'site');
 const COOKIE_NAME = 'tc_ab';
@@ -193,6 +194,40 @@ function logEvent(page, event, via, novelty) {
     novelty + '\n';
   logChain = logChain
     .then(() => fs.promises.appendFile(LOG_FILE, line))
+    .catch(() => {});
+}
+
+// --- Blog view log ------------------------------------------------------------
+// One line per blog page view by a person: time, post slug, source. The slug
+// comes from BLOG_POSTS (our own keys) and the source from SOURCES below, so,
+// as with the view log, no IP, user agent, cookie, URL or other client text
+// is ever written. Kept apart from events.log so the A/B log keeps its format.
+const SOURCES = {
+  // ?src= values we put on links we post ourselves.
+  param: { li: 'linkedin', linkedin: 'linkedin', x: 'x', tw: 'x', hn: 'hn', gh: 'github', email: 'email', rd: 'reddit' },
+  // Referer host suffixes. Only the host is looked at, never kept.
+  host: [
+    ['linkedin.com', 'linkedin'], ['lnkd.in', 'linkedin'], ['t.co', 'x'], ['x.com', 'x'], ['twitter.com', 'x'],
+    ['google.', 'search'], ['bing.com', 'search'], ['duckduckgo.com', 'search'], ['news.ycombinator.com', 'hn'],
+    ['reddit.com', 'reddit'], ['github.com', 'github'], ['turkeycode.ai', 'site'],
+  ],
+};
+
+function blogSource(req, query) {
+  const p = (query.get('src') || '').toLowerCase();
+  if (Object.hasOwn(SOURCES.param, p)) return SOURCES.param[p];
+  let host = '';
+  try { host = new URL(req.headers.referer || '').hostname.toLowerCase(); } catch { return 'direct'; }
+  for (const [suffix, name] of SOURCES.host) {
+    if (suffix.endsWith('.') ? host.startsWith(suffix) || host.includes('.' + suffix) : host === suffix || host.endsWith('.' + suffix)) return name;
+  }
+  return 'other';
+}
+
+function logBlogView(slug, source) {
+  const line = new Date().toISOString() + ' ' + slug + ' ' + source + '\n';
+  logChain = logChain
+    .then(() => fs.promises.appendFile(BLOG_LOG_FILE, line))
     .catch(() => {});
 }
 
@@ -856,8 +891,13 @@ const server = http.createServer((req, res) => {
     res.writeHead(301, { Location: pathname + '/', 'Content-Length': 0 });
     return res.end();
   }
-  if (pathname === '/blog/') return serveUntracked(req, res, BLOG_INDEX);
-  if (Object.hasOwn(BLOG_POSTS, pathname)) return serveUntracked(req, res, BLOG_POSTS[pathname]);
+  if (pathname === '/blog/' || Object.hasOwn(BLOG_POSTS, pathname)) {
+    if (req.method === 'GET' && !crawler) {
+      const slug = pathname === '/blog/' ? 'index' : pathname.split('/')[2];
+      logBlogView(slug, blogSource(req, parsed.searchParams));
+    }
+    return serveUntracked(req, res, pathname === '/blog/' ? BLOG_INDEX : BLOG_POSTS[pathname]);
+  }
 
   const asset = ASSETS[pathname];
   if (asset) return serveAsset(req, res, asset);
