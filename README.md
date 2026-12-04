@@ -456,6 +456,8 @@ turkeycode resume                # Resume from last checkpoint
 turkeycode status                # Show current state
 turkeycode reset --force         # Clear the run (state, plan, phase and QA markers); keeps spec, scope, persona, logs
 turkeycode gate <gate>           # Check one gate by hand (-p <phase>, -a <attempt>)
+turkeycode audit [path]          # Post-quantum readiness audit, read-only (see Audit)
+turkeycode audit --fix [path]    # Fix the latest audit's fixable findings on pqc-fix/<run-id>, then audit again
 
 turkeycode story <description>   # Estimate, file, and run a Jira ticket
 turkeycode run-ticket <KEY>      # Run an existing Jira ticket (triage → build)
@@ -526,6 +528,64 @@ On `run` and `resume` the same numbers are `--simulate-runs` and `--simulate-bud
 It works on its own branch, `simulate/revise`, and merges only what was kept and verified.
 
 If the engine, Docker or the `claude` CLI is missing, or the project is not a web app, the simulation says so and is skipped. It never fails a build.
+
+## Audit (post-quantum readiness)
+
+`turkeycode audit` finds every use of cryptography in a git repository and says which of it a quantum computer would break, which is broken already, and what to do first. It reads only:
+
+```bash
+turkeycode audit                      # the repository in this folder
+turkeycode audit ~/code/payments-api  # or any git repository root
+```
+
+What it does:
+
+1. Code builds an inventory: crypto libraries in the manifests, key and certificate files, the files that mention cryptography, and the files outside the scan (binaries, archives, submodules, very large or minified files).
+2. One audit session reads the repository with read tools only (no edit, write or web tools, none of your MCP servers) and writes its findings in its own working folder.
+3. Code checks every finding: the schema, then the evidence (the cited file and line must exist at the audited commit and match the excerpt). A finding that fails is dropped and listed with the reason, never removed silently. One repair session gets the problems if too much fails.
+4. Code renders the report from the checked findings. No session writes it.
+
+The audit never changes the repository: HEAD and `git status` are compared before and after every session, and any difference fails the audit. It never pushes, opens a pull request or sends anything to an outside service. Secrets it comes across (tokens, private keys) are masked in every file it writes.
+
+Everything goes to `~/.turkeycode/audits/<project>/<run-id>/`, outside the repository:
+
+| File | What's in it |
+|---|---|
+| `index.html` | The report: one static file, readable from disk |
+| `README.md` | The same report in Markdown |
+| `plan.md` | The fix order: what to do first, crypto-agility spots, questions for the owner and vendors, what `--fix` would take on |
+| `findings.json` | Every checked finding with a stable id, the audited commit and `git status` |
+| `inventory.json` | The inventory the session started from |
+
+The report opens with a summary for a non-specialist (counts by priority and owner, the three most urgent items), then classically broken uses, your own findings by priority (P1 to P3), vendor and platform findings, dependencies and runtimes, uses that are fine (counted, not listed), what the evidence check dropped, what was not checked, the reference facts it relied on, and the plan. Every finding has a card with its file, line, a three-line excerpt, why it matters and the fix.
+
+### Fixing with `--fix`
+
+```bash
+turkeycode audit --fix                         # every fixable finding
+turkeycode audit --fix --only broken,P1        # just these priorities
+turkeycode audit --fix ~/code/payments-api --yes --no-push
+```
+
+`--fix` works from the latest audit of the repository:
+
+- It refuses when there is no audit, or when HEAD or the working tree differ from what the audit read. Audit again, then fix.
+- It selects findings that are yours (not vendor or platform), that the audit marked fixable by turkeycode, and whose priority is in `--only` (default `broken,P1,P2,P3`). It prints them and asks before starting on a terminal, unless `--yes`. If nothing is selected it says so and exits 0.
+- Code writes a fix spec next to the audit: the invariants, one section per finding (file, line, excerpt, the change, what to use, the test that shows it is fixed) and an explicit out-of-scope list.
+- It runs an ordinary `turkeycode run` in the repository with that spec, on feature branch `pqc-fix/<run-id>` cut from the branch you are on. Research, plan, build, QA, review and merge work as in any run. `--no-push` and `--no-pr` behave as they do on `run`.
+- Then it audits the branch again and writes `fix-result.json` and a **Fix result** section at the top of the new report: each selected finding resolved or still present, matched by its stable id (or by file and algorithm when the line was edited).
+
+What `--fix` may change: TLS and other protocol settings, crypto library and runtime upgrades, replacing MD5, SHA-1, DES, 3DES, RC4 and RSA under 2048 bits with vetted replacements, and crypto agility (putting an algorithm choice in one named place).
+
+What it never changes: signature algorithm migration, key or certificate generation or rotation, anything vendor- or platform-owned, and firmware signing infrastructure. No hand-written cryptography, ever.
+
+| Exit code | Meaning |
+|---|---|
+| `0` | Audit done. With `--fix`: every selected finding resolved, or nothing to fix |
+| `1` | Audit failed. With `--fix`: refused (no audit, or the repository moved), declined, the run failed, or a selected finding is still present |
+| `2` | Usage error (not a git repository root, a bad `--only`) |
+
+The report should be reviewed by a qualified cryptography specialist before any change reaches production, and it says so.
 
 ## Deploy
 
