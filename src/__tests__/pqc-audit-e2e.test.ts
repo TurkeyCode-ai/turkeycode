@@ -140,7 +140,7 @@ describe('pqc audit end to end (fake session)', () => {
     if (outcome.status !== 'done') throw new Error('not done');
     const files = allFiles(outcome.runDir);
     expect(files.map(f => f.slice(outcome.status === 'done' ? outcome.runDir.length + 1 : 0)))
-      .toEqual(expect.arrayContaining(['findings.json', 'inventory.json', AUDIT_RAW_FILE]));
+      .toEqual(expect.arrayContaining(['findings.json', 'inventory.json', AUDIT_RAW_FILE, 'README.md', 'index.html', 'plan.md']));
     const body = privatePem.split('\n')[1];
     for (const f of files) {
       const text = readFileSync(f, 'utf-8');
@@ -150,6 +150,23 @@ describe('pqc audit end to end (fake session)', () => {
     const secret = doc.findings.find(f => f.category === 'secret');
     expect(secret?.excerpt).toContain('[masked Stripe key');
     expect(doc.gates.find(g => g.gate === 'mask')?.detail).toMatch(/masked/);
+  });
+
+  it('writes README.md, index.html and plan.md in the run folder, outside the repository', () => {
+    if (outcome.status !== 'done') throw new Error('not done');
+    const { readme, html, plan } = outcome.reportPaths;
+    for (const [p, name] of [[readme, 'README.md'], [html, 'index.html'], [plan, 'plan.md']] as const) {
+      expect(existsSync(p), name).toBe(true);
+      expect(p).toBe(join(outcome.runDir, name));
+      expect(isInside(p, repo)).toBe(false);
+    }
+    const page = readFileSync(html, 'utf-8');
+    expect(page).not.toMatch(/<script/i);
+    // The cited lines in the page are the real lines of the fixture.
+    const src = readFileSync(join(repo, 'src/hash.js'), 'utf-8').split('\n');
+    expect(page).toContain('src/hash.js:5');
+    expect(page).toContain(src[4].replace(/'/g, '&#39;'));
+    expect(readFileSync(plan, 'utf-8')).toContain('qualified cryptography specialist');
   });
 
   it('leaves the repository exactly as it was', () => {

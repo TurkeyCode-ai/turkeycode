@@ -674,7 +674,9 @@ program
 The audit never changes the repository: HEAD and git status are compared before
 and after, and any difference fails the audit. It never pushes, opens a pull
 request or sends anything to an outside service. Findings go to
-~/.turkeycode/audits/<project>/<run-id>/findings.json.`)
+~/.turkeycode/audits/<project>/<run-id>/findings.json, with the report
+(README.md and index.html, one static file readable from disk) and plan.md
+beside it.`)
   .action(async (pathArg: string | undefined, options) => {
     const { existsSync, mkdirSync, statSync } = await import('fs');
     const target = resolve(pathArg ?? process.cwd());
@@ -714,6 +716,8 @@ request or sends anything to an outside service. Findings go to
     console.log('');
     console.log(`  Run folder: ${outcome.runDir}`);
     console.log(`  Findings: ${outcome.findingsPath}`);
+    console.log(`  Report: ${outcome.reportPaths.html}`);
+    console.log(`  Plan: ${outcome.reportPaths.plan}`);
     console.log('');
   });
 

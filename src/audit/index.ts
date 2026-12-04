@@ -18,13 +18,15 @@ import type { SpawnSessionOptions } from '../agents/types';
 import { getModelForPhase } from '../constants';
 import { AUDIT_DONE_FILE, AUDIT_RAW_FILE, buildAuditPrompt, buildAuditRepairPrompt } from '../prompts/audit';
 import type { SpawnResult } from '../types';
-import { checkEvidence, evidenceNeedsRepair, type EvidenceResult } from './evidence';
+import { checkEvidence, evidenceNeedsRepair, gitFileReader, type EvidenceResult } from './evidence';
 import { buildInventory, type Inventory } from './inventory';
 import { maskSecrets, writeMasked } from './mask';
 import { auditHome, auditRunDir, defaultAuditRoot, isInside, newAuditRunId, writeLatest } from './paths';
 import { pqcReference } from './pqc-reference';
 import { compareSnapshots, snapshotRepo, type RepoSnapshot } from './readonly';
 import { parseFindingsText, type AuditFinding, type DroppedFinding, type SchemaResult } from './schemas';
+import { HTML_FILE, README_FILE, renderHtml, renderReadme } from './report';
+import { PLAN_FILE, renderPlan } from './plan';
 
 export * from './paths';
 export * from './mask';
@@ -35,6 +37,9 @@ export * from './pqc-reference';
 export * from './schemas';
 export * from './evidence';
 export * from './readonly';
+export * from './report';
+export * from './plan';
+export { CLOSING_LINE } from './report-model';
 
 export const FINDINGS_FILE = 'findings.json';
 export const FAILURE_FILE = 'audit-failed.json';
@@ -99,8 +104,27 @@ export interface FindingsDoc {
 }
 
 export type AuditOutcome =
-  | { status: 'done'; doc: FindingsDoc; runDir: string; findingsPath: string }
+  | { status: 'done'; doc: FindingsDoc; runDir: string; findingsPath: string; reportPaths: ReportPaths }
   | { status: 'failed'; reason: string; runDir?: string };
+
+export interface ReportPaths {
+  readme: string;
+  html: string;
+  plan: string;
+}
+
+/**
+ * README.md, index.html and plan.md in the run folder, rendered by code from
+ * the findings document and written through the masker.
+ */
+export function writeReports(doc: FindingsDoc, runDir: string, outsideScan: Inventory['outsideScan'] = []): ReportPaths {
+  const ctx = { readAtHead: gitFileReader(doc.target, doc.head), outsideScan };
+  const paths: ReportPaths = { readme: join(runDir, README_FILE), html: join(runDir, HTML_FILE), plan: join(runDir, PLAN_FILE) };
+  writeMasked(paths.readme, renderReadme(doc, ctx));
+  writeMasked(paths.html, renderHtml(doc, ctx));
+  writeMasked(paths.plan, renderPlan(doc));
+  return paths;
+}
 
 export function scannerVersion(): string {
   try {
@@ -344,8 +368,15 @@ export async function runAudit(target: string, deps: AuditDeps, options: AuditOp
   };
   const findingsPath = join(runDir, FINDINGS_FILE);
   writeMasked(findingsPath, doc);
+  log('  Rendering README.md, index.html and plan.md...');
+  let reportPaths: ReportPaths;
+  try {
+    reportPaths = writeReports(doc, runDir, inventory.outsideScan);
+  } catch (err) {
+    return fail(`The report could not be rendered: ${(err as Error).message}`, gates);
+  }
   writeLatest(home, runId);
-  return { status: 'done', doc, runDir, findingsPath };
+  return { status: 'done', doc, runDir, findingsPath, reportPaths };
 }
 
 /** Plain lines for the terminal: counts by priority and owner, dropped, gates. */
