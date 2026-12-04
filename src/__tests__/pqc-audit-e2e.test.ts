@@ -20,7 +20,7 @@ const FIXTURE = join(__dirname, 'fixtures', 'audit-repo');
 
 // Built at runtime so no live-looking token is ever committed.
 const PLANTED_TOKEN = 'sk_live_' + 'Zq7RtW2pLm9XvB4nKc8YdF3h';
-const fix = (canFix: boolean) => ({ change: 'c', use: 'u', first: 'f', test: 't', turkeycode_can_fix: canFix });
+const fix = (canFix: boolean) => ({ change: 'c', use: 'u', first: 'f', test: 't', turkeycode_can_fix: canFix, deployed_counterpart: '' });
 
 function finding(file: string, line: number | null, excerpt: string, over: Record<string, unknown>): Record<string, unknown> {
   return {

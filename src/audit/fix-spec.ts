@@ -7,7 +7,7 @@
 
 import type { FindingsDoc } from './index';
 import { whereOf } from './report-model';
-import type { AuditFinding } from './schemas';
+import { isFixable, type AuditFinding } from './schemas';
 
 export const FIX_SPEC_FILE = 'fix-spec.md';
 
@@ -81,8 +81,9 @@ function findingSection(f: AuditFinding, n: number): string {
  */
 export function generateFixSpec(selected: AuditFinding[], auditDoc: FindingsDoc): string {
   for (const f of selected) {
-    if (f.owner !== 'yours' || f.fix?.turkeycode_can_fix !== true || f.category === 'signature') {
-      throw new Error(`Finding ${f.id} is not fixable by turkeycode (owner ${f.owner}, turkeycode_can_fix ${f.fix?.turkeycode_can_fix}).`);
+    if (!isFixable(f)) {
+      const counterpart = f.fix?.deployed_counterpart?.trim();
+      throw new Error(`Finding ${f.id} is not fixable by turkeycode (owner ${f.owner}, turkeycode_can_fix ${f.fix?.turkeycode_can_fix}${counterpart ? `, deployed counterpart: ${counterpart}` : ''}).`);
     }
   }
   const files = [...new Set(selected.map(f => f.file))].sort();

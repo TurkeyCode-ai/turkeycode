@@ -13,7 +13,7 @@ import { join, resolve } from 'path';
 import { FINDINGS_FILE, type FindingsDoc } from './index';
 import { auditHome, defaultAuditRoot, readLatest } from './paths';
 import { snapshotRepo } from './readonly';
-import type { AuditFinding, FindingPriority } from './schemas';
+import { isFixable, type AuditFinding, type FindingPriority } from './schemas';
 
 /** The priorities --only accepts, in order. 'none' is never fixable by --fix. */
 export const FIX_PRIORITIES = ['broken', 'P1', 'P2', 'P3'] as const;
@@ -95,15 +95,16 @@ export function parseOnly(value: string | undefined): FixPriority[] {
 }
 
 /**
- * The findings --fix takes on: owner 'yours', turkeycode_can_fix, priority in
- * `only`. A 'signature' finding is never selected even if the session marked
- * it fixable: changing a signature means migrating the algorithm or making a
- * new key, and both are on the never-change list.
+ * The findings --fix takes on: fixable (see isFixable: owner 'yours',
+ * turkeycode_can_fix, no deployed counterpart, not a signature) and a
+ * priority in `only`. A 'signature' finding is never selected even if the
+ * session marked it fixable: changing a signature means migrating the
+ * algorithm or making a new key, and both are on the never-change list.
  */
 export function selectFindings(findings: AuditFinding[], only: readonly FixPriority[] = FIX_PRIORITIES): AuditFinding[] {
   const wanted = new Set<FindingPriority>(only);
   const order = (p: FindingPriority) => FIX_PRIORITIES.indexOf(p as FixPriority);
   return findings
-    .filter(f => f.owner === 'yours' && f.fix?.turkeycode_can_fix === true && f.status !== 'fine' && f.category !== 'signature' && wanted.has(f.priority))
+    .filter(f => isFixable(f) && wanted.has(f.priority))
     .sort((a, b) => order(a.priority) - order(b.priority) || a.file.localeCompare(b.file) || (a.line ?? 0) - (b.line ?? 0));
 }

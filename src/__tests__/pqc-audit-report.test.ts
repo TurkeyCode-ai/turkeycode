@@ -34,7 +34,7 @@ const FILES: Record<string, string> = {
 };
 const readAtHead = (file: string) => FILES[file] ?? null;
 
-const fix = (canFix: boolean, change = 'Replace it') => ({ change, use: 'SHA-256', first: 'Find callers', test: 'Unit test the digest', turkeycode_can_fix: canFix });
+const fix = (canFix: boolean, change = 'Replace it') => ({ change, use: 'SHA-256', first: 'Find callers', test: 'Unit test the digest', turkeycode_can_fix: canFix, deployed_counterpart: '' });
 
 function f(over: Partial<AuditFinding> & Pick<AuditFinding, 'file' | 'line' | 'excerpt'>): AuditFinding {
   const base: AuditFinding = {
@@ -250,6 +250,24 @@ describe('pqc audit report: secrets', () => {
     const lines = maskedLines(FILES['certs/deploy.pem']);
     expect(lines).toHaveLength(4);
     expect(lines.join('\n')).not.toContain(KEY_BODY);
+  });
+});
+
+describe('pqc audit: a fix with a deployed counterpart', () => {
+  const boards = f({
+    file: 'firmware/update.js', line: 4, excerpt: "const digest = crypto.createHash('md5').update(buf).digest('hex');",
+    algorithm: 'MD5', status: 'classically broken', priority: 'broken',
+    fix: { ...fix(true, 'Use SHA-256 for the image digest'), deployed_counterpart: 'firmware on boards in the field, which checks images with Update.setMD5.' },
+  });
+  const doc = { ...DOC, findings: [boards, ...FINDINGS.slice(1)] };
+
+  it('shows the counterpart on the finding, asks how both sides roll out, and keeps it off the --fix list', () => {
+    const readme = renderReadme(doc, ctx);
+    expect(readme).toContain('Must change together with');
+    expect(readme).toContain('firmware on boards in the field');
+    const plan = renderPlan(doc);
+    expect(plan).toMatch(/must change together with firmware on boards in the field, which checks images with Update\.setMD5\. How will both sides roll out/);
+    expect(fixableFindings(doc).map(x => x.id)).not.toContain(boards.id);
   });
 });
 

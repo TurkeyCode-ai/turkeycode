@@ -44,6 +44,30 @@ export interface FindingFix {
   test: string;
   /** True only for the kinds of change `audit --fix` may make (see the prompt's locked lists). */
   turkeycode_can_fix: boolean;
+  /**
+   * Code already deployed somewhere else that has to change in step with this
+   * fix (firmware on devices in the field, a shipped desktop or mobile app, a
+   * partner's system), named in a sentence; empty when there is none.
+   * Changing one side alone breaks the other, so a finding with a counterpart
+   * is never fixed by `audit --fix`, whatever turkeycode_can_fix says.
+   */
+  deployed_counterpart: string;
+}
+
+/**
+ * Whether `audit --fix` may take on a finding. The one place this is decided:
+ * selection, the plan's fixable list and the fix spec all ask here. A missing
+ * deployed_counterpart (an audit from before the field existed) counts as
+ * unknown, so not fixable.
+ */
+export function isFixable(f: AuditFinding): boolean {
+  return f.owner === 'yours'
+    && f.fix?.turkeycode_can_fix === true
+    && typeof f.fix.deployed_counterpart === 'string'
+    && f.fix.deployed_counterpart.trim() === ''
+    && f.status !== 'fine'
+    && f.category !== 'signature'
+    && f.priority !== 'none';
 }
 
 export interface AuditFinding {
@@ -139,12 +163,15 @@ function checkOne(raw: unknown, target: string): { finding?: AuditFinding; probl
   }
 
   if (!isObj(raw.fix)) {
-    problems.push('"fix" must be an object with change, use, first, test and turkeycode_can_fix');
+    problems.push('"fix" must be an object with change, use, first, test, turkeycode_can_fix and deployed_counterpart');
   } else {
     for (const k of ['change', 'use', 'first', 'test'] as const) {
       if (typeof raw.fix[k] !== 'string') problems.push(`"fix.${k}" must be a string`);
     }
     if (typeof raw.fix.turkeycode_can_fix !== 'boolean') problems.push('"fix.turkeycode_can_fix" must be true or false');
+    if (typeof raw.fix.deployed_counterpart !== 'string') {
+      problems.push('"fix.deployed_counterpart" must be a string: the deployed code that must change with this fix, or "" when there is none');
+    }
   }
 
   let file: string | null = null;
@@ -185,6 +212,7 @@ function checkOne(raw: unknown, target: string): { finding?: AuditFinding; probl
       first: fix.first as string,
       test: fix.test as string,
       turkeycode_can_fix: fix.turkeycode_can_fix as boolean,
+      deployed_counterpart: typeof fix.deployed_counterpart === 'string' ? fix.deployed_counterpart.trim() : '',
     },
   };
   return { finding, problems };

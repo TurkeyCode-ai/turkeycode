@@ -34,7 +34,7 @@ function raw(over: Record<string, unknown> = {}): Record<string, unknown> {
     lifetime: 'long',
     priority: 'broken',
     why: 'MD5 collisions are practical today.',
-    fix: { change: 'replace MD5', use: 'SHA-256', first: 'swap the algorithm name', test: 'checksum test uses sha256', turkeycode_can_fix: true },
+    fix: { change: 'replace MD5', use: 'SHA-256', first: 'swap the algorithm name', test: 'checksum test uses sha256', turkeycode_can_fix: true, deployed_counterpart: '' },
     ...over,
   };
 }
@@ -75,6 +75,16 @@ describe('schema gate', () => {
     expect(r.errors[2]).toMatch(/turkeycode_can_fix/);
     expect(r.errors[3]).toMatch(/"line"/);
     expect(r.invalid.every(d => d.gate === 'schema' && d.reason.length > 0)).toBe(true);
+  });
+
+  it('requires fix.deployed_counterpart, empty when there is none', () => {
+    const missing = raw();
+    delete (missing.fix as Record<string, unknown>).deployed_counterpart;
+    const r = validateFindings({ findings: [missing, raw({ fix: { ...raw().fix as object, deployed_counterpart: '  boards check MD5  ' } })] }, '/repo');
+    expect(r.errors).toHaveLength(1);
+    expect(r.errors[0]).toMatch(/"fix.deployed_counterpart" must be a string/);
+    expect(r.findings).toHaveLength(1);
+    expect(r.findings[0].fix.deployed_counterpart).toBe('boards check MD5');
   });
 
   it('checks priority against status', () => {
@@ -213,6 +223,11 @@ describe('runAudit gates over a temp repository', () => {
     expect(opts.mcpConfig).toBeUndefined();
     expect(opts.cwd.startsWith(root)).toBe(true);
     expect(opts.prompt).toContain(repo);
+    // The session is told to name code already deployed elsewhere, with the
+    // firmware case as the example, and that it rules out --fix.
+    expect(opts.prompt).toContain('"deployed_counterpart": ""');
+    expect(opts.prompt).toContain('Update.setMD5');
+    expect(opts.prompt).toMatch(/false whenever `deployed_counterpart` is not empty/);
 
     const tools = CLAUDE_BACKEND.toolSets?.read ?? [];
     expect(tools).toEqual(['Bash', 'Read', 'Glob', 'Grep']);

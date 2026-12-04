@@ -27,7 +27,7 @@ function f(over: Partial<AuditFinding> & { file: string; excerpt: string }): Aud
   const base: AuditFinding = {
     id: '', file: over.file, line: 1, excerpt: over.excerpt, algorithm: 'MD5', key_size: null, category: 'hash',
     status: 'classically broken', owner: 'yours', exposure: 'e', lifetime: 'unclear', priority: 'broken', why: 'w',
-    fix: { change: 'Replace MD5.', use: 'SHA-256 from the standard library', first: 'Swap the call', test: 'checksum test uses sha256', turkeycode_can_fix: true },
+    fix: { change: 'Replace MD5.', use: 'SHA-256 from the standard library', first: 'Swap the call', test: 'checksum test uses sha256', turkeycode_can_fix: true, deployed_counterpart: '' },
   };
   const out = { ...base, ...over, fix: { ...base.fix, ...(over.fix ?? {}) } };
   out.id = findingId(out.category, out.file, out.excerpt);
@@ -49,6 +49,14 @@ describe('selectFindings and --only', () => {
     expect(selectFindings(all).map(x => x.id)).toEqual([md5.id, p1.id, p3.id]);
   });
 
+  it('never takes a change with a deployed counterpart, or one whose counterpart is unknown', () => {
+    const boards = f({ file: 'lib/ota/routes.js', excerpt: "createHash('md5')", fix: { deployed_counterpart: 'the boards in the field check images with Update.setMD5' } as AuditFinding['fix'] });
+    const unknown = f({ file: 'h.js', excerpt: 'md5u()' });
+    delete (unknown.fix as Partial<AuditFinding['fix']>).deployed_counterpart;
+    expect(selectFindings([md5, boards, unknown]).map(x => x.id)).toEqual([md5.id]);
+    expect(() => generateFixSpec([boards], {} as FindingsDoc)).toThrow(/deployed counterpart: the boards in the field/);
+  });
+
   it('filters by --only', () => {
     expect(selectFindings(all, parseOnly('P1')).map(x => x.id)).toEqual([p1.id]);
     expect(selectFindings(all, parseOnly('broken,p3')).map(x => x.id)).toEqual([md5.id, p3.id]);
@@ -66,7 +74,7 @@ describe('selectFindings and --only', () => {
 
 describe('generateFixSpec', () => {
   const md5 = f({ file: 'src/hash.js', line: 5, excerpt: "crypto.createHash('md5')" });
-  const tls = f({ file: 'cmd/server/main.go', line: 23, excerpt: 'MinVersion: tls.VersionTLS12,', algorithm: 'TLS 1.2', category: 'protocol configuration', status: 'needs review', priority: 'P3', fix: { change: 'Raise the minimum to TLS 1.3', use: 'tls.VersionTLS13', first: 'Edit the config', test: 'a TLS 1.2 client is refused', turkeycode_can_fix: true } });
+  const tls = f({ file: 'cmd/server/main.go', line: 23, excerpt: 'MinVersion: tls.VersionTLS12,', algorithm: 'TLS 1.2', category: 'protocol configuration', status: 'needs review', priority: 'P3', fix: { change: 'Raise the minimum to TLS 1.3', use: 'tls.VersionTLS13', first: 'Edit the config', test: 'a TLS 1.2 client is refused', turkeycode_can_fix: true, deployed_counterpart: '' } });
   const doc = { runId: 'audit-x', head: 'a'.repeat(40) } as FindingsDoc;
   const spec = generateFixSpec([md5, tls], doc);
 
@@ -136,7 +144,7 @@ describe('matchFindings', () => {
 
 // ------------------------------------------------------------- end to end
 
-const CAN_FIX = { change: 'Replace it', use: 'a vetted replacement', first: 'Swap the call', test: 'its unit test', turkeycode_can_fix: true };
+const CAN_FIX = { change: 'Replace it', use: 'a vetted replacement', first: 'Swap the call', test: 'its unit test', turkeycode_can_fix: true, deployed_counterpart: '' };
 const CANNOT_FIX = { ...CAN_FIX, turkeycode_can_fix: false };
 
 /** The fake audit session's rules: report each excerpt if it is in the file right now. */

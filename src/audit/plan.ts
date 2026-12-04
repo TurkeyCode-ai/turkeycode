@@ -9,7 +9,7 @@
  */
 
 import type { FindingsDoc } from './index';
-import type { AuditFinding, FindingPriority } from './schemas';
+import { isFixable, type AuditFinding, type FindingPriority } from './schemas';
 import {
   CLOSING_LINE, findingLink, renderMarkdownDoc, sizeOf, sizeText, sortFindings,
   type Block, type Cell, type Document, type Inline, type Section,
@@ -32,7 +32,7 @@ const actionable = (doc: FindingsDoc) => doc.findings.filter(f => f.status !== '
  * rule as selectFindings in fix-select.ts).
  */
 export function fixableFindings(doc: FindingsDoc): AuditFinding[] {
-  return sortFindings(doc.findings.filter(f => f.owner === 'yours' && f.fix.turkeycode_can_fix && f.status !== 'fine' && f.category !== 'signature' && f.priority !== 'none'));
+  return sortFindings(doc.findings.filter(isFixable));
 }
 
 /**
@@ -72,7 +72,10 @@ function questions(doc: FindingsDoc): { owner: Inline[][]; vendors: Inline[][] }
   const owner: Inline[][] = [];
   const vendors: Inline[][] = [];
   for (const f of sortFindings(actionable(doc))) {
-    if (f.owner === 'yours' && f.status === 'needs review') {
+    const counterpart = f.fix.deployed_counterpart?.trim();
+    if (f.owner === 'yours' && counterpart) {
+      owner.push([findingLink(f), ` (${f.algorithm}): this must change together with ${counterpart.replace(/\.+$/, '')}. How will both sides roll out, and how long must the old one keep working?`]);
+    } else if (f.owner === 'yours' && f.status === 'needs review') {
       owner.push([findingLink(f), ` (${f.algorithm}): is this in use, and what does it protect? ${f.exposure}`]);
     } else if (f.owner === 'yours' && f.status === 'quantum-vulnerable' && f.lifetime === 'unclear') {
       owner.push([findingLink(f), ` (${f.algorithm}): how long must what this protects stay secret or trusted? The answer decides between P1 and a lower priority.`]);

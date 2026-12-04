@@ -133,6 +133,8 @@ function card(f: AuditFinding, readAtHead: FileAtHead): Block {
       ['Fix', [`${f.fix.change.trim().replace(/\.+$/, '') || '(not given)'}${f.fix.use.trim() ? `. Use: ${f.fix.use.trim()}` : ''}`]],
     ],
   };
+  const counterpart = f.fix.deployed_counterpart?.trim();
+  if (counterpart) c.facts.push(['Must change together with', [counterpart]]);
   return { kind: 'finding', card: c };
 }
 

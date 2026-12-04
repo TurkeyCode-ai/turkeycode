@@ -104,7 +104,8 @@ const SHAPE = `{
         "use": "the vetted library, platform API or protocol setting to use instead",
         "first": "the first concrete step",
         "test": "the test that would show it is fixed",
-        "turkeycode_can_fix": false
+        "turkeycode_can_fix": false,
+        "deployed_counterpart": ""
       }
     }
   ]
@@ -168,7 +169,8 @@ ${repair}
 - \`priority\`: one of ${list(FINDING_PRIORITIES)}.
 - \`exposure\`: who or what can observe or reach it (network traffic, stored at rest, a local file, a build step).
 - \`algorithm\` and \`key_size\` (a number of bits, a curve name as a string, or null when there is none).
-- \`fix\`: \`change\`, \`use\`, \`first\`, \`test\`, and \`turkeycode_can_fix\` (rules below). For a "fine" finding the fix strings may be empty and \`turkeycode_can_fix\` false.
+- \`fix\`: \`change\`, \`use\`, \`first\`, \`test\`, \`turkeycode_can_fix\` and \`deployed_counterpart\` (rules below). For a "fine" finding the fix strings may be empty and \`turkeycode_can_fix\` false.
+- \`fix.deployed_counterpart\`: when the other side of this cryptography is code already running somewhere this repository cannot update at the same moment (firmware on devices in the field, a desktop or mobile app users already installed, a partner's or customer's system, a stored file format older versions read), name it in one sentence with the line that shows it. Otherwise "". Example: a server that sends firmware images with an MD5 sum that boards check with \`Update.setMD5\` has the boards' firmware as its counterpart, so switching the server to SHA-256 alone would break every board in the field.
 
 ### Priority rules
 
@@ -188,6 +190,8 @@ ${CAN_FIX.map(x => `- ${x}`).join('\n')}
 
 It is always false for:
 ${NEVER_FIX.map(x => `- ${x}`).join('\n')}
+
+It is also false whenever \`deployed_counterpart\` is not empty: changing one side alone breaks the other, so the rollout needs a person. Code enforces this whatever \`turkeycode_can_fix\` says; state the counterpart honestly rather than leaving it empty to keep a finding fixable.
 
 Those are still reported, with the fix plan, for a person to carry out.
 
