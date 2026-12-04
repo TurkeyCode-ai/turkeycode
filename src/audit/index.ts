@@ -25,7 +25,7 @@ import { auditHome, auditRunDir, defaultAuditRoot, isInside, newAuditRunId, writ
 import { pqcReference } from './pqc-reference';
 import { compareSnapshots, snapshotRepo, type RepoSnapshot } from './readonly';
 import { parseFindingsText, type AuditFinding, type DroppedFinding, type SchemaResult } from './schemas';
-import { HTML_FILE, README_FILE, renderHtml, renderReadme } from './report';
+import { HTML_FILE, README_FILE, renderHtml, renderReadme, type FixResult } from './report';
 import { PLAN_FILE, renderPlan } from './plan';
 
 export * from './paths';
@@ -80,6 +80,12 @@ export interface FindingsDoc {
   runId: string;
   target: string;
   head: string;
+  /**
+   * `git status --porcelain --untracked-files=all` when the audit started
+   * ('' for a clean tree). `audit --fix` refuses when the tree differs.
+   * Absent in findings files written before it was recorded.
+   */
+  porcelain?: string;
   startedAt: string;
   finishedAt: string;
   attempts: number;
@@ -117,8 +123,8 @@ export interface ReportPaths {
  * README.md, index.html and plan.md in the run folder, rendered by code from
  * the findings document and written through the masker.
  */
-export function writeReports(doc: FindingsDoc, runDir: string, outsideScan: Inventory['outsideScan'] = []): ReportPaths {
-  const ctx = { readAtHead: gitFileReader(doc.target, doc.head), outsideScan };
+export function writeReports(doc: FindingsDoc, runDir: string, outsideScan: Inventory['outsideScan'] = [], fixResult?: FixResult): ReportPaths {
+  const ctx = { readAtHead: gitFileReader(doc.target, doc.head), outsideScan, fixResult };
   const paths: ReportPaths = { readme: join(runDir, README_FILE), html: join(runDir, HTML_FILE), plan: join(runDir, PLAN_FILE) };
   writeMasked(paths.readme, renderReadme(doc, ctx));
   writeMasked(paths.html, renderHtml(doc, ctx));
@@ -356,6 +362,7 @@ export async function runAudit(target: string, deps: AuditDeps, options: AuditOp
     runId,
     target: root,
     head,
+    porcelain: before.porcelain,
     startedAt: startedAt.toISOString(),
     finishedAt: now().toISOString(),
     attempts: attempt,

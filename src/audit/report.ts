@@ -34,6 +34,42 @@ export interface ReportContext {
   readAtHead?: FileAtHead;
   /** Files the inventory listed as outside the scan, with reasons. */
   outsideScan?: OutsideScan[];
+  /** Set on the re-audit after `audit --fix`: renders a 'Fix result' section first. */
+  fixResult?: FixResult;
+}
+
+/** One finding `audit --fix` selected, and what the re-audit found. */
+export interface FixResultEntry {
+  /** The finding's stable id in the audit the fix started from. */
+  id: string;
+  file: string;
+  line: number | null;
+  algorithm: string;
+  priority: string;
+  status: 'resolved' | 'still present';
+  /** How the re-audit matched it when still present. */
+  matchedBy?: 'id' | 'file and algorithm';
+  /** The matching finding's id in the re-audit (its anchor in this report). */
+  nowId?: string;
+}
+
+/** fix-result.json: what `audit --fix` selected, where it ran, and what the re-audit found. */
+export interface FixResult {
+  /** The audit the selection came from. */
+  sourceRunId: string;
+  /** The re-audit run (this report's run), or null when it could not run. */
+  reauditRunId: string | null;
+  branch: string;
+  specPath: string;
+  startedAt: string;
+  finishedAt: string;
+  selected: number;
+  resolved: number;
+  stillPresent: number;
+  allResolved: boolean;
+  /** Set when the build run or the re-audit failed; every finding then counts as still present. */
+  error?: string;
+  entries: FixResultEntry[];
 }
 
 /** Examples listed per reason in 'What was not checked' before the rest are counted. */
@@ -250,6 +286,26 @@ function referenceSection(): Section {
   };
 }
 
+function fixResultSection(r: FixResult): Section {
+  const rows: Cell[][] = r.entries.map(e => [
+    e.status === 'still present' && e.nowId ? { text: e.id, anchor: e.nowId } : { code: e.id },
+    { code: whereOf(e) },
+    e.algorithm,
+    e.priority,
+    e.status === 'resolved' ? 'resolved' : `still present${e.matchedBy ? ` (matched by ${e.matchedBy})` : ''}`,
+  ]);
+  const blocks: Block[] = [
+    { kind: 'p', parts: [
+      `turkeycode audit --fix ran a build on branch ${r.branch} for ${r.selected} selected ${r.selected === 1 ? 'finding' : 'findings'} from audit ${r.sourceRunId}, then audited the branch again: `,
+      `${r.resolved} resolved, ${r.stillPresent} still present.`,
+    ] },
+  ];
+  if (r.error) blocks.push({ kind: 'p', parts: [`Problem: ${r.error}`] });
+  blocks.push({ kind: 'table', head: ['Finding (from the earlier audit)', 'Where it was', 'Algorithm', 'Priority', 'Now'], rows });
+  blocks.push({ kind: 'p', parts: [`Fix spec: ${r.specPath}. Still-present findings link to their card in this report.`] });
+  return { id: 'fix-result', title: 'Fix result', blocks };
+}
+
 /** The report as one document (README.md and index.html both render this). */
 export function reportDocument(doc: FindingsDoc, ctx: ReportContext = {}): Document {
   const readAtHead = ctx.readAtHead ?? gitFileReader(doc.target, doc.head);
@@ -258,6 +314,7 @@ export function reportDocument(doc: FindingsDoc, ctx: ReportContext = {}): Docum
   const at = (place: FindingPlace) => sortFindings(active.filter(f => placeOf(f) === place));
 
   const sections: Section[] = [
+    ...(ctx.fixResult ? [fixResultSection(ctx.fixResult)] : []),
     summarySection(doc, outside),
     {
       id: 'broken',

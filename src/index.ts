@@ -668,21 +668,48 @@ program
 program
   .command('audit [path]')
   .description('Post-quantum readiness audit: every use of cryptography in a git repository, read-only (output in ~/.turkeycode/audits/)')
-  .option('-a, --agent <id>', 'Agent backend for the audit session')
+  .option('-a, --agent <id>', 'Agent backend for the audit session (and the fix run with --fix)')
   .option('--verbose', 'Show agent session output')
+  .option('--fix', 'Fix the latest audit\'s fixable findings with a normal turkeycode run on branch pqc-fix/<run-id>, then audit again')
+  .option('--only <priorities>', 'With --fix: which priorities to fix, comma-separated from broken,P1,P2,P3 (default: all four)')
+  .option('-y, --yes', 'With --fix: do not ask for confirmation')
+  .option('--no-push', 'With --fix: skip git push for the fix run')
+  .option('--no-pr', 'With --fix: skip gh pr create for the fix run (implied by --no-push)')
   .addHelpText('after', `
 The audit never changes the repository: HEAD and git status are compared before
 and after, and any difference fails the audit. It never pushes, opens a pull
 request or sends anything to an outside service. Findings go to
 ~/.turkeycode/audits/<project>/<run-id>/findings.json, with the report
 (README.md and index.html, one static file readable from disk) and plan.md
-beside it.`)
+beside it.
+
+--fix takes the latest audit of the repository and refuses when there is none,
+or when HEAD or the working tree differ from what it read (audit again first).
+It selects findings that are yours, marked fixable by turkeycode and in --only,
+asks before starting (on a TTY, unless --yes), writes a fix spec next to the
+audit, runs \`turkeycode run\` in the repository on feature branch
+pqc-fix/<run-id>, then audits that branch again and writes fix-result.json and
+a 'Fix result' section in the new report. It never migrates signature
+algorithms, generates or rotates keys or certificates, or changes vendor- or
+platform-owned code or firmware signing.
+
+Exit codes: 0 audit done (with --fix: every selected finding resolved, or
+nothing to fix); 1 audit failed, --fix refused, declined or left findings
+present; 2 usage error.`)
   .action(async (pathArg: string | undefined, options) => {
     const { existsSync, mkdirSync, statSync } = await import('fs');
     const target = resolve(pathArg ?? process.cwd());
+    const usage = options.fix
+      ? 'Usage: turkeycode audit --fix [path-to-git-repository] [--only broken,P1,P2,P3] [--yes]'
+      : 'Usage: turkeycode audit [path-to-git-repository]';
+    if (!options.fix && (options.only !== undefined || options.yes || options.push === false || options.pr === false)) {
+      console.error('❌ --only, --yes, --no-push and --no-pr only apply with --fix.');
+      console.error(`   ${usage}`);
+      process.exit(2);
+    }
     if (!existsSync(target) || !statSync(target).isDirectory()) {
       console.error(`❌ Not a folder: ${target}`);
-      console.error('   Usage: turkeycode audit [path-to-git-repository]');
+      console.error(`   ${usage}`);
       process.exit(2);
     }
     const { assertAuditableRepo, auditHome, defaultAuditDeps, renderAuditSummary, runAudit } = await import('./audit/index');
@@ -698,6 +725,37 @@ beside it.`)
     mkdirSync(home, { recursive: true });
     process.chdir(home);
     const { createSpawner } = await import('./spawner');
+
+    if (options.fix) {
+      const { runAuditFix } = await import('./audit/fix');
+      console.log('');
+      console.log(`  Fixing post-quantum audit findings in ${target}`);
+      console.log('');
+      const noPush = options.push === false;
+      const outcome = await runAuditFix(target, {
+        only: options.only,
+        yes: options.yes === true,
+        noPush,
+        noPr: noPush || options.pr === false,
+        verbose: options.verbose === true,
+        agent: options.agent,
+      }, {
+        audit: defaultAuditDeps(createSpawner({ verbose: options.verbose })),
+        log: line => console.log(line),
+        warn: line => console.error(line),
+      });
+      console.log('');
+      if (outcome.status === 'refused') {
+        console.error(`  ❌ ${outcome.reason}`);
+        if (outcome.exitCode === 2) console.error(`     ${usage}`);
+      } else if (outcome.status === 'done') {
+        console.log(`  Fix result: ${outcome.resultPath}`);
+        if (outcome.reportPaths) console.log(`  Report: ${outcome.reportPaths.html}`);
+        if (outcome.exitCode !== 0) console.error(`  ❌ ${outcome.result.stillPresent} of ${outcome.result.selected} selected findings still present${outcome.result.error ? `; ${outcome.result.error}` : ''}.`);
+      }
+      console.log('');
+      process.exit(outcome.exitCode);
+    }
 
     console.log('');
     console.log(`  Auditing ${target} (read-only)`);
