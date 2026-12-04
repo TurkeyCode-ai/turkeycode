@@ -32,7 +32,7 @@ const TOKEN_PATTERNS: SecretPattern[] = [
   { type: 'Stripe key', re: /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b/g },
   { type: 'Stripe webhook secret', re: /\bwhsec_[A-Za-z0-9]{24,}\b/g },
   { type: 'Anthropic API key', re: /\bsk-ant-[A-Za-z0-9_-]{20,}/g },
-  { type: 'OpenAI API key', re: /\bsk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}/g },
+  { type: 'OpenAI API key', re: /\bsk-(?!ant-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}/g },
   { type: 'Google API key', re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
   { type: 'npm token', re: /\bnpm_[A-Za-z0-9]{36}\b/g },
   { type: 'PyPI token', re: /\bpypi-[A-Za-z0-9_-]{50,}/g },

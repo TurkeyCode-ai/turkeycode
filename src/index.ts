@@ -19,7 +19,6 @@ import { summarizeAuditLog, formatRunSummary } from './run-summary';
 import { runScopeSession } from './scope-session';
 import {
   setStrictQA,
-  REFERENCE_DIR,
   SPECS_FILE,
   SCOPE_DONE,
   SCOPE_DECISIONS_FILE,

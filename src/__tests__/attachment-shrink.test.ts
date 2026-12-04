@@ -46,7 +46,7 @@ describe('shrinkImageToFit', () => {
       );
     }
     const composite = await sharp(frames[0], { animated: false })
-      .composite(frames.slice(1).map((f, idx) => ({ input: f, gravity: 'northwest' })))
+      .composite(frames.slice(1).map((f) => ({ input: f, gravity: 'northwest' })))
       .gif()
       .toBuffer();
     // Fallback: if the composite is still small, pad the file so the size check fires.

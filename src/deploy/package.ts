@@ -3,8 +3,8 @@
  */
 
 import { execSync } from 'child_process';
-import { existsSync, mkdirSync, readdirSync, statSync } from 'fs';
-import { join, relative } from 'path';
+import { existsSync, readdirSync, statSync } from 'fs';
+import { join } from 'path';
 import { tmpdir } from 'os';
 import type { ProjectDetection } from './detect';
 
