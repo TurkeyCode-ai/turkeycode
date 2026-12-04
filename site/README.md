@@ -24,6 +24,7 @@ plain text log. No analytics service, no database, no client storage.
 | `/sdd/turkeyman-poster.jpg` | The video's poster image |
 | `/blog/` | The blog index, served to everyone the same |
 | `/blog/writing-a-game-with-turkeycode/` | Building TurkeyMan, part 1, and its four images (`plaza.jpg`, `opening.jpg`, `city-map.jpg`, `mad-platter.jpg`) |
+| `/blog/auditing-for-quantum-computers/` | Auditing a codebase for quantum computers (no images) |
 
 Video and poster assets are served under `/a/`, `/b/` and at the root, with
 HTTP Range support.

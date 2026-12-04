@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditing a codebase for quantum computers | TurkeyCode</title>
+<meta name="description" content="NIST has set the dates for retiring RSA and elliptic-curve cryptography. turkeycode audit finds every use of cryptography in a repository, says what a quantum computer would break, and fixes what is safe to fix.">
+<style>
+  :root {
+    --cream: #f6ecd9; --paper: #fffaf0; --stone: #2a221c; --rust: #b4441c; --gold: #d9952b; --muted: #6b5d50;
+    --edge: 3px solid var(--stone); --drop: 6px 6px 0 var(--rust);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cream); color: var(--stone); font-family: var(--sans); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { color: var(--rust); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .hero { background: #000; color: var(--cream); padding: 44px 0 52px; }
+  .tag { display: inline-block; background: var(--gold); color: var(--stone); font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; }
+  h1 { font-size: clamp(34px, 7vw, 64px); line-height: 0.98; text-transform: uppercase; letter-spacing: -0.02em; margin: 20px 0 20px; font-weight: 900; }
+  .lede { font-size: 20px; max-width: 34em; margin: 0; }
+  .meta { font-family: var(--mono); font-size: 14px; margin: 18px 0 0; color: var(--gold); }
+  main { padding: 40px 0 72px; }
+  section { margin-top: 52px; }
+  section:first-child { margin-top: 0; }
+  h2 { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; text-transform: uppercase; letter-spacing: -0.01em; margin: 0 0 16px; padding-top: 14px; border-top: var(--edge); font-weight: 900; }
+  p, ul, ol { margin: 0 0 14px; max-width: 38em; }
+  ul, ol { padding-left: 1.2em; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--paper); padding: 1px 5px; border: 1px solid #d8c9ad; }
+  pre { font-family: var(--mono); font-size: 15px; background: #000; color: var(--cream); padding: 16px 18px; overflow-x: auto; max-width: 760px; border: var(--edge); box-shadow: var(--drop); margin: 8px 0 22px; }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  .refs li { font-size: 16px; }
+  .refs a { word-break: break-word; }
+  li { margin-bottom: 8px; }
+  figure { margin: 8px 0 28px; max-width: 760px; }
+  figure img { display: block; width: 100%; height: auto; border: var(--edge); box-shadow: var(--drop); background: #000; }
+  figure.square { max-width: 460px; }
+  figcaption { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .services-cta { border-top: var(--edge); background: var(--paper); padding: 26px 0; }
+  .services-cta h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: 0.04em; border: 0; padding: 0; }
+  .services-cta p { margin: 0; font-size: 16px; max-width: 640px; }
+  .services-cta p + p { margin-top: 10px; }
+  .services-cta a { font-weight: 700; }
+  footer { border-top: var(--edge); padding: 22px 0 40px; font-family: var(--mono); font-size: 14px; }
+  @media (max-width: 520px) { body { font-size: 17px; } .lede { font-size: 18px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">turkeycode · Post-quantum</span>
+    <h1>Auditing a codebase for quantum computers</h1>
+    <p class="lede">NIST has set the dates for retiring RSA and elliptic-curve cryptography, and this week the NSA said to move now. I wanted turkeycode to find every place a codebase depends on them, and fix the parts that are safe to fix.</p>
+    <p class="meta">By Chad · December 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <p>In October, NIST finalized its plan for moving off the public-key cryptography almost everything uses today. RSA, ECDSA, EdDSA, ECDH and finite-field Diffie-Hellman are deprecated after 2030 and disallowed after 2035 [1][2]. The reason is a future quantum computer: one large enough would break all of them.</p>
+  <p>Nobody knows when that machine arrives. The dates are set anyway, and there is a reason not to wait for it. Traffic recorded today can be decrypted later. If what it protects still matters in ten years, the key exchange protecting it is already a problem.</p>
+  <p>So I added a command to turkeycode, my orchestrator for agent-built software: <code>turkeycode audit</code>. It reads a repository, finds every use of cryptography, and says which ones a quantum computer would break, which ones are broken already, and what to do first. <code>turkeycode audit --fix</code> then fixes the subset that is safe to change automatically.</p>
+</section>
+
+<section>
+  <h2>Why now: this week</h2>
+  <p>At the start of December, the NSA told the owners, operators and vendors of national security systems to "immediately accelerate" the move to post-quantum cryptography [12]. Its first step is an inventory of cryptographic dependencies: public-key algorithms, digital signatures and firmware validation. That inventory is what this audit produces.</p>
+  <p>The reason is not only quantum computers. The NSA says companies have disclosed to the U.S. government recent discoveries that affect the security of some cryptographic systems in use today, and that adversaries are already collecting encrypted traffic to decrypt once they can [12].</p>
+  <p>On December 3, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle posted a joint statement backing that guidance and urging organizations to migrate as soon as possible [13][14].</p>
+  <p>Nobody is saying today's encryption is broken. Cloudflare's CEO put it plainly: "We're not doomed" [14]. But the advice changed from "plan for it" to "move." Filippo Valsorda, who maintained Go's cryptography libraries, reads the advisory as a warning about 256-bit elliptic curves, the P-256 and X25519 family, and says to get to hybrid ML-KEM key exchange now and to plan for post-quantum signatures sooner than expected [15]. That is his reading, not the NSA's stated position, but it is the most careful one I have seen.</p>
+  <p>Either way, the first job is the same: know where your code uses cryptography.</p>
+</section>
+
+<section>
+  <h2>What breaks and what doesn't</h2>
+  <ul>
+    <li><strong>Breaks:</strong> public-key algorithms. That means RSA, ECDSA and EdDSA signatures, and ECDH and Diffie-Hellman key exchange.</li>
+    <li><strong>Holds:</strong> symmetric ciphers and hashes at normal sizes. AES-256 and SHA-256 are fine. So is an HMAC with a shared secret, like the HS256 tokens many web apps sign their sessions with.</li>
+    <li><strong>Already broken, no quantum computer needed:</strong> MD5, SHA-1, DES, 3DES and RC4. An audit that ignores these misses the most urgent work.</li>
+    <li><strong>The replacements are standards now:</strong> ML-KEM (FIPS 203) for key exchange, and ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for signatures [3][4][5].</li>
+  </ul>
+  <p>A lot of the key-exchange work is already done for you. Go 1.24 turns on the hybrid X25519MLKEM768 key exchange by default in <code>crypto/tls</code> [6]. OpenSSL 3.5 ships ML-KEM, ML-DSA and SLH-DSA [7]. JDK 24 added ML-KEM and ML-DSA [8][9]. OpenSSH has used a hybrid post-quantum key exchange by default since version 9.0 in 2022, and switched to an ML-KEM hybrid in 10.0 [10][11]. For many projects the fix is "upgrade, and stop overriding the defaults." The hard part is knowing where you override them.</p>
+</section>
+
+<section>
+  <h2>First, a plain run</h2>
+  <p>Before building anything into turkeycode, I wrote the audit as an ordinary spec and ran it once. The target was one of my own production repositories, several languages and a few kinds of device. The run worked on a local clone with no remote, and the spec forbade it to change a line of it.</p>
+  <p>It took 1 hour 28 minutes and $25.03 in reported cost. It built a scanner, proved it on a planted test repository (65 of 65 planted uses found, none of 40 decoys flagged), then ran it on the real code: 1,217 files, 166 findings.</p>
+  <p>The useful lesson was where the value was. The scanner was done in about 25 minutes. Everything after that was judgement, the kind any codebase needs:</p>
+  <ul>
+    <li><strong>A token-signing call looks alarming in a search.</strong> Whether it matters depends on the algorithm: HS256 uses a shared secret and is fine; RS256 or ES256 is quantum-vulnerable.</li>
+    <li><strong>A hash is not always a signature.</strong> MD5 used as a checksum and MD5 used to prove who sent something are different problems with different fixes.</li>
+    <li><strong>Not everything is yours to fix.</strong> A vendor's root certificate bundled in your app is quantum-vulnerable, and there is nothing for you to migrate.</li>
+    <li><strong>Most findings are fine.</strong> Secure random numbers and SHA-256 show up everywhere. Listing each one buries the few that matter, so the report counts them instead.</li>
+  </ul>
+  <p>Finding the cryptography is a text search. Knowing what it protects, how long that has to stay safe, and whose problem it is takes reading the code around it.</p>
+</section>
+
+<section>
+  <h2>Then turkeycode built it into itself</h2>
+  <p>I turned those lessons into a spec for the feature and had turkeycode build it on its own repository. That took four phases on a feature branch, in 1 hour 8 minutes. I reviewed it and made one change by hand (below). The suite went from 684 tests to 795.</p>
+  <p>The split follows the trial: code does what can be checked, and an agent session does the judging. The rules the audit lives by are enforced in code, not left to the prompt:</p>
+  <ul>
+    <li><strong>It only reads.</strong> The audit session gets read tools and no web access. The repository's HEAD and <code>git status</code> are compared before and after every session, and any change fails the audit.</li>
+    <li><strong>Every finding is evidence.</strong> Each one cites a file and line. Code checks that the quoted code really is at that line in the audited commit. A finding that fails is dropped and listed with the reason, never hidden.</li>
+    <li><strong>Secrets are masked</strong> in every file the audit writes.</li>
+    <li><strong>The report is rendered by code</strong> from the checked findings, as one static HTML page, Markdown and JSON, plus a fix plan. Everything is written outside the repository.</li>
+    <li><strong>The facts it relies on</strong> live in one file in turkeycode, each with its source, so no session looks them up while reading your code.</li>
+  </ul>
+  <p>On the same repository the audit takes about four minutes.</p>
+  <p>One more lesson came later, from reading code by hand next to the report. The most urgent problems in a real codebase are often not quantum at all: a TLS client that never checks the server's certificate, a token in a plain-HTTP URL, an update path that installs whatever it is sent. The algorithm doesn't matter when the cryptography is switched off. The audit now reports those as broken, and lists every path that installs firmware or code with how the image is verified, the firmware-validation inventory the NSA asks for.</p>
+</section>
+
+<section>
+  <h2>The firmware catch</h2>
+  <p>Take a common pattern. A server sends each firmware image with an MD5 sum, and devices check it before they install the update. An audit flags the MD5, and on paper the fix is a few lines: switch to SHA-256.</p>
+  <p>In practice every device already in the field still expects MD5. Change the server alone and every one of them rejects every update from then on. The fix is real, but it has a rollout: new firmware that accepts both, then the server change, then retiring the old path. That is a person's job, and the first version of the audit would have handed it to <code>--fix</code>.</p>
+  <p>The NSA's advisory singles out exactly this. Firmware signatures and hardware roots of trust are hard to update over a device's lifetime, it says, and fielded equipment needs its own transition plan, sometimes down to replacing the hardware [12]. Devices you can't update on your schedule are where the migration takes longest.</p>
+  <p>So every finding now names its <strong>deployed counterpart</strong>: code already running somewhere you can't update at the same moment, like firmware in the field, an app people have installed, or a partner's system. One check in code keeps any finding with a counterpart away from <code>--fix</code>, whatever else the audit says. The report marks it "Must change together with", and the plan asks how both sides roll out.</p>
+  <p>When findings have counterparts, the plan gets a "devices in the field" section: the findings, a staged rollout that never cuts a device off (know what runs where, change the receiving side first, then the sending side, retire the old form last), and what to decide about update signing and hardware roots of trust. What stays for <code>--fix</code> is the work that is safe to do unattended, usually configuration.</p>
+</section>
+
+<section>
+  <h2>What --fix does</h2>
+  <p><code>turkeycode audit --fix</code> starts from the latest audit and refuses if the repository has moved since. It takes only the findings that are safe to change unattended: yours, not a signature, and with no deployed counterpart. Code writes them into a spec, with the rules the fix must keep and a list of what is out of scope.</p>
+  <p>That spec goes through the ordinary turkeycode run on its own branch: build, QA, code review. Then a fresh audit of that branch decides, finding by finding, what was really resolved. The command exits cleanly only if every selected finding is gone. Nothing is pushed if you pass <code>--no-push</code>, and everything else stays in the plan for a person.</p>
+</section>
+
+<section>
+  <h2>What it doesn't do</h2>
+  <ul>
+    <li>It reads source. Compiled binaries, hardware security modules, cloud key management and vendors' services are listed as outside the scan, with where the code calls them.</li>
+    <li>It never migrates signature algorithms, generates or rotates keys or certificates, or touches anything a vendor or platform owns. Those go in the plan for a person.</li>
+    <li>It never writes cryptography by hand. Fixes use standard libraries, platform APIs and protocol settings.</li>
+    <li>It isn't a cryptographer. Every report ends the same way: this plan should be reviewed by a qualified cryptography specialist before any change reaches production.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Try it</h2>
+<pre><code>turkeycode audit                          # the repository in this folder
+turkeycode audit ~/code/payments-api      # or any git repository root
+turkeycode audit --fix --only broken,P1   # fix what is safe to fix, on its own branch</code></pre>
+  <p>The report lands in <code>~/.turkeycode/audits/</code>, not in your repository. turkeycode is open source on <a href="https://github.com/TurkeyCode-ai/turkeycode">GitHub</a>.</p>
+  <p>Chad</p>
+</section>
+
+<section>
+  <h2>References</h2>
+  <ol class="refs">
+    <li>NIST IR 8547, <em>Transition to Post-Quantum Cryptography Standards</em> (final, October 2026). <a href="https://csrc.nist.gov/pubs/ir/8547/final">csrc.nist.gov/pubs/ir/8547/final</a> · <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">PDF</a></li>
+    <li>NIST, "NIST report provides guidelines for transition to post-quantum cryptography" (October 2026). <a href="https://www.nist.gov/news-events/news/2026/10/nist-report-provides-guidelines-transition-post-quantum-cryptography">nist.gov</a></li>
+    <li>FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM). <a href="https://csrc.nist.gov/pubs/fips/203/final">csrc.nist.gov/pubs/fips/203/final</a></li>
+    <li>FIPS 204, Module-Lattice-Based Digital Signature Standard (ML-DSA). <a href="https://csrc.nist.gov/pubs/fips/204/final">csrc.nist.gov/pubs/fips/204/final</a></li>
+    <li>FIPS 205, Stateless Hash-Based Digital Signature Standard (SLH-DSA). <a href="https://csrc.nist.gov/pubs/fips/205/final">csrc.nist.gov/pubs/fips/205/final</a></li>
+    <li>Go 1.24 release notes (<code>crypto/mlkem</code>; X25519MLKEM768 on by default in <code>crypto/tls</code>). <a href="https://go.dev/doc/go1.24">go.dev/doc/go1.24</a></li>
+    <li>OpenSSL 3.5 release notes. <a href="https://www.openssl.org/news/openssl-3.5-notes.html">openssl.org</a></li>
+    <li>JEP 496, Quantum-Resistant Module-Lattice-Based Key Encapsulation Mechanism. <a href="https://openjdk.org/jeps/496">openjdk.org/jeps/496</a></li>
+    <li>JEP 497, Quantum-Resistant Module-Lattice-Based Digital Signature Algorithm. <a href="https://openjdk.org/jeps/497">openjdk.org/jeps/497</a></li>
+    <li>OpenSSH 9.0 release notes (sntrup761x25519 hybrid key exchange by default). <a href="https://www.openssh.com/txt/release-9.0">openssh.com</a></li>
+    <li>OpenSSH 10.0 release notes (mlkem768x25519 hybrid key exchange by default). <a href="https://www.openssh.com/txt/release-10.0">openssh.com</a></li>
+    <li>NSA, "NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems" (December 2026). <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">nsa.gov</a></li>
+    <li>Joint statement from Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle on the transition to post-quantum cryptography, as posted by Cloudflare (December 2026). <a href="https://x.com/Cloudflare/status/2128331729010115041">x.com/Cloudflare</a></li>
+    <li>CNBC, "Anthropic, Microsoft and others urge post-quantum encryption push" (December 3, 2026). <a href="https://www.cnbc.com/2026/12/03/tech-microsoft-anthropic-quantum-crypto-nsa-warning.html">cnbc.com</a></li>
+    <li>Filippo Valsorda, "What to Make of the NSA Advisory" (December 2, 2026). <a href="https://words.filippo.io/nsa-advisory/">words.filippo.io</a></li>
+  </ol>
+</section>
+
+</main>
+
+<section class="services-cta">
+  <div class="wrap">
+    <h2>Want your codebase audited?</h2>
+    <p>TurkeyCode's maker takes on client builds and audits.</p>
+    <p><a href="/contact/">Get in touch</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><a href="/blog/">Blog</a> · <a href="https://turkeyman.turkeycode.ai">Play TurkeyMan</a> · <a href="/contact/">Professional services</a> · <a href="/sdd/">About SDD</a></div>
+</footer>
+</body>
+</html>

@@ -142,6 +142,29 @@ test('the post is served with its words, images and services link, untracked', a
   assert.equal(logLines().length, before, 'no event log line');
 });
 
+const PQC_POST = '/blog/auditing-for-quantum-computers/';
+
+test('the index lists the post-quantum post too', async () => {
+  const html = (await request('/blog/')).body.toString('utf8');
+  assert.ok(html.includes('<a href="' + PQC_POST + '">'), 'links to the post-quantum post');
+});
+
+test('the post-quantum post is served with its references, untracked', async () => {
+  const before = logLines().length;
+  const res = await request(PQC_POST);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['set-cookie'], undefined);
+  const html = res.body.toString('utf8');
+  assert.ok(html.includes('<h1>Auditing a codebase for quantum computers</h1>'));
+  assert.ok(html.includes('https://csrc.nist.gov/pubs/ir/8547/final'), 'cites NIST IR 8547');
+  assert.ok(html.includes('<a href="/contact/">Get in touch</a>'));
+  assert.ok(!html.includes('/t.js'), 'no tracker');
+  assert.ok(!html.includes('—'), 'no em dashes');
+  assert.ok(!html.includes('FIX-RESULTS'), 'no placeholders left');
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(logLines().length, before, 'no event log line');
+});
+
 test('each image is served as a JPEG', async () => {
   for (const name of IMAGES) {
     const res = await request(POST + name);
