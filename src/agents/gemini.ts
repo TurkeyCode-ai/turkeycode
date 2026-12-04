@@ -15,6 +15,9 @@ export const GEMINI_BACKEND: AgentBackendSpec = {
   binary: 'gemini',
   baseArgs: ['--yolo'],
   promptDelivery: 'stdin',
+  // No 'read' tool set: this CLI has no flag that limits a session to named
+  // tools, so an audit session on it is guarded only by the orchestrator's
+  // git read-only check (the working tree must be unchanged afterwards).
   modelFlag: '-m',
   env: {
     apiKeyVar: 'GEMINI_API_KEY',
