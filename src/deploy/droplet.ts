@@ -4,7 +4,8 @@
  * One droplet per app. The project is tarred, copied over SSH and built on the
  * droplet with the same Dockerfile and Compose services `turkeycode run-local`
  * uses, plus Caddy in front on ports 80 and 443. Databases keep their data in
- * named volumes on the droplet and are never published to the internet.
+ * named volumes on the droplet and are never published to the internet, and
+ * so does every path the app's own Dockerfile declares with VOLUME.
  */
 
 import { execFileSync, spawnSync } from 'child_process';
@@ -81,6 +82,49 @@ export interface ProductionComposeOptions {
   caddyfile?: string;
   /** Keys the caller's --env file sets; they win over generated values. */
   envKeys?: string[];
+  /** Paths the app's Dockerfile declares with VOLUME; each gets a named volume. */
+  appVolumes?: string[];
+}
+
+/**
+ * The paths a Dockerfile declares with VOLUME, in order, without duplicates.
+ * Both forms are read: `VOLUME /data /logs` and `VOLUME ["/data"]`. A path
+ * that uses a build variable is skipped, since its value is not known here.
+ */
+export function dockerfileVolumes(dockerfile: string): string[] {
+  const paths: string[] = [];
+  const instructions = dockerfile
+    .split('\n')
+    .filter(line => !line.trim().startsWith('#'))
+    .join('\n')
+    .replace(/\\\r?\n/g, ' ')
+    .split('\n');
+  for (const line of instructions) {
+    const match = /^\s*VOLUME\s+(.+)$/i.exec(line);
+    if (!match) continue;
+    const args = match[1].trim();
+    let found: string[] = [];
+    if (args.startsWith('[')) {
+      try {
+        const parsed: unknown = JSON.parse(args);
+        if (Array.isArray(parsed)) found = parsed.filter((p): p is string => typeof p === 'string');
+      } catch { /* not valid JSON: Docker would refuse it too */ }
+    } else {
+      found = args.split(/\s+/);
+    }
+    for (const raw of found) {
+      const path = raw.trim().replace(/\/+$/, '') || '/';
+      if (!path.startsWith('/') || path.includes('$')) continue;
+      if (!paths.includes(path)) paths.push(path);
+    }
+  }
+  return paths;
+}
+
+/** The Compose volume name for a path the app declares: /data → app_data. */
+export function appVolumeName(path: string): string {
+  const slug = path.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase();
+  return `app_${slug || 'root'}`;
 }
 
 /** A hostname as it may appear in a Caddyfile site address: no scheme, port or path. */
@@ -146,6 +190,10 @@ export function productionCompose(compose: ComposeFile, options: ProductionCompo
       }
       for (const key of userKeys) delete env[key];
       svc.env_file = ['../app.env'];
+      // Without these the paths sit on anonymous volumes, which
+      // `docker compose down` deletes.
+      const mounts = (options.appVolumes ?? []).map(path => `${appVolumeName(path)}:${path}`);
+      if (mounts.length > 0) svc.volumes = [...(svc.volumes ?? []), ...mounts];
     }
 
     if (Object.keys(env).length === 0) delete svc.environment;
@@ -168,7 +216,11 @@ export function productionCompose(compose: ComposeFile, options: ProductionCompo
     // Compose ignores `version` now and warns about it on every command.
     version: '',
     services,
-    volumes: { ...(compose.volumes ?? {}), caddy_data: {} },
+    volumes: {
+      ...(compose.volumes ?? {}),
+      ...Object.fromEntries((options.appVolumes ?? []).map(path => [appVolumeName(path), {}])),
+      caddy_data: {},
+    },
   };
 }
 
@@ -211,6 +263,32 @@ export interface RemoteScriptInput {
   /** Services to start and wait for before migrating (databases, Redis). */
   dependencies: string[];
   migrateCmd?: string;
+  /** Paths the app's Dockerfile declares with VOLUME (see dockerfileVolumes). */
+  appVolumes?: string[];
+}
+
+/**
+ * Before an app's declared paths moved to named volumes, their data lived in
+ * anonymous volumes. The first deploy that adds the named volume copies the
+ * running container's data into it, so nothing is left behind.
+ */
+function adoptVolumeLines(appName: string, dc: string, path: string): string[] {
+  const name = appVolumeName(path);
+  const volume = `${appName}_${name}`;
+  const format = `{{range .Mounts}}{{if eq .Destination ${JSON.stringify(path)}}}{{.Name}}{{end}}{{end}}`;
+  const copy = 'cp -a /from/. /to/ && chown "$(stat -c %u:%g /from)" /to && chmod "$(stat -c %a /from)" /to';
+  return [
+    '',
+    `if ! docker volume inspect ${shQuote(volume)} >/dev/null 2>&1; then`,
+    `  old=$(docker inspect -f ${shQuote(format)} "$(${dc} ps -q app </dev/null)" 2>/dev/null || true)`,
+    '  if [ -n "$old" ]; then',
+    `    echo "==> Moving ${path} into the named volume ${volume}"`,
+    `    ${dc} stop app </dev/null`,
+    `    docker volume create --label com.docker.compose.project=${shQuote(appName)} --label com.docker.compose.volume=${name} ${shQuote(volume)} >/dev/null`,
+    `    docker run --rm -v "$old":/from:ro -v ${shQuote(volume)}:/to alpine:3 sh -c ${shQuote(copy)} </dev/null`,
+    '  fi',
+    'fi',
+  ];
 }
 
 /**
@@ -265,6 +343,10 @@ export function remoteScript(input: RemoteScriptInput): string {
       // would read the rest of it and the app would never be started.
       `${dc} run --rm -T app sh -c ${shQuote(input.migrateCmd)} </dev/null || echo "WARNING: the migration failed; the app may still start"`
     );
+  }
+
+  for (const path of input.appVolumes ?? []) {
+    lines.push(...adoptVolumeLines(input.appName, dc, path));
   }
 
   lines.push(
@@ -491,10 +573,14 @@ export async function deployToDroplet(
   const appPort = resolveAppPort(detection, cwd);
   const domains = options.domains ?? [];
   const caddyfileText = caddyfile({ appPort, domains });
-  const compose = productionCompose(buildCompose(detection, cwd, { loadDotEnv: false }), {
+  const baseCompose = buildCompose(detection, cwd, { loadDotEnv: false });
+  const dockerfilePath = join(cwd, baseCompose.services.app.build?.dockerfile ?? 'Dockerfile');
+  const appVolumes = existsSync(dockerfilePath) ? dockerfileVolumes(readFileSync(dockerfilePath, 'utf-8')) : [];
+  const compose = productionCompose(baseCompose, {
     appPort,
     caddyfile: caddyfileText,
     envKeys: Object.keys(env),
+    appVolumes,
   });
   const dependencies = Object.keys(compose.services).filter(s => s !== 'app' && s !== 'caddy');
 
@@ -523,7 +609,7 @@ export async function deployToDroplet(
     console.log('  Building and starting on the droplet (first deploy takes a few minutes)...');
     console.log('');
     sshRun(ip, 'bash -s', {
-      input: remoteScript({ appName: name, dependencies, migrateCmd: resolveMigrateCmd(detection, cwd) }),
+      input: remoteScript({ appName: name, dependencies, migrateCmd: resolveMigrateCmd(detection, cwd), appVolumes }),
     });
   } finally {
     rmSync(staging, { recursive: true, force: true });
