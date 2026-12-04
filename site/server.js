@@ -108,6 +108,7 @@ for (const name of ['plaza.jpg', 'opening.jpg', 'city-map.jpg', 'mad-platter.jpg
   const rel = 'blog/' + BLOG_POST_SLUG + '/' + name;
   ASSETS['/' + rel] = { body: load(rel), type: 'image/jpeg' };
 }
+ASSETS['/blog/auditing-for-quantum-computers/og.png'] = { body: load('blog/auditing-for-quantum-computers/og.png'), type: 'image/png' };
 
 // --- Crawler detection --------------------------------------------------------
 // The one place crawler detection lives: a request counts as a crawler when
