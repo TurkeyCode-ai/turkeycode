@@ -203,6 +203,20 @@ test('the post-quantum post has a link preview image, served as a PNG', async ()
   assert.equal(res.body.readUInt32BE(20), 630, 'height');
 });
 
+test('Building TurkeyMan part 2 has a link preview image, served as a PNG', async () => {
+  const html = (await request(SPEC_POST)).body.toString('utf8');
+  const og = 'https://turkeycode.ai' + SPEC_POST + 'og.png';
+  assert.ok(html.includes('<meta property="og:image" content="' + og + '">'), 'og:image');
+  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), 'twitter card');
+  assert.ok(html.includes('<meta name="twitter:image" content="' + og + '">'), 'twitter:image');
+  const res = await request(SPEC_POST + 'og.png');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['content-type'], 'image/png');
+  assert.equal(res.body.subarray(1, 4).toString('latin1'), 'PNG');
+  assert.equal(res.body.readUInt32BE(16), 1200, 'width');
+  assert.equal(res.body.readUInt32BE(20), 630, 'height');
+});
+
 test('each image is served as a JPEG', async () => {
   for (const name of IMAGES) {
     const res = await request(POST + name);
