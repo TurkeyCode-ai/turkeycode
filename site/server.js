@@ -114,6 +114,7 @@ ASSETS['/favicon.svg'] = { body: load('favicon.svg'), type: 'image/svg+xml' };
 ASSETS['/favicon.ico'] = { body: load('favicon.ico'), type: 'image/x-icon' };
 ASSETS['/apple-touch-icon.png'] = { body: load('apple-touch-icon.png'), type: 'image/png' };
 ASSETS['/blog/auditing-for-quantum-computers/og.png'] = { body: load('blog/auditing-for-quantum-computers/og.png'), type: 'image/png' };
+ASSETS['/blog/the-spec-is-the-product/og.png'] = { body: load('blog/the-spec-is-the-product/og.png'), type: 'image/png' };
 
 // --- Crawler detection --------------------------------------------------------
 // The one place crawler detection lives: a request counts as a crawler when
