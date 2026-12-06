@@ -142,6 +142,30 @@ test('the post is served with its words, images and services link, untracked', a
   assert.equal(logLines().length, before, 'no event log line');
 });
 
+const SPEC_POST = '/blog/the-spec-is-the-product/';
+
+test('the index lists Building TurkeyMan part 2, and part 1 links to it', async () => {
+  const html = (await request('/blog/')).body.toString('utf8');
+  assert.ok(html.includes('<a href="' + SPEC_POST + '">'), 'index links to part 2');
+  assert.ok((await request(POST)).body.toString('utf8').includes('<a href="' + SPEC_POST + '">'), 'part 1 links to part 2');
+});
+
+test('Building TurkeyMan part 2 is served with its words and services link, untracked', async () => {
+  const before = logLines().length;
+  const res = await request(SPEC_POST);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['set-cookie'], undefined);
+  const html = res.body.toString('utf8');
+  assert.ok(html.includes('<h1>The spec is the product</h1>'));
+  assert.ok(html.includes('attacks keep his facing unless a robot is within reach'));
+  assert.ok(html.includes('<a href="/contact/">Get in touch</a>'));
+  assert.ok(!html.includes('/t.js'), 'no tracker');
+  assert.ok(!html.includes('—'), 'no em dashes');
+  assert.ok(!html.includes('[Chad'), 'no placeholders left');
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(logLines().length, before, 'no event log line');
+});
+
 const PQC_POST = '/blog/auditing-for-quantum-computers/';
 
 test('the index lists the post-quantum post too', async () => {

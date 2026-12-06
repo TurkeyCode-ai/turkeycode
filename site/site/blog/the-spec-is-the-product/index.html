@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>The spec is the product | TurkeyCode</title>
+<meta name="description" content="turkeycode builds what the spec says. Part 2 of Building TurkeyMan: what goes into a spec, and what happened when one was vague.">
+<style>
+  :root {
+    --cream: #f6ecd9; --paper: #fffaf0; --stone: #2a221c; --rust: #b4441c; --gold: #d9952b; --muted: #6b5d50;
+    --edge: 3px solid var(--stone); --drop: 6px 6px 0 var(--rust);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cream); color: var(--stone); font-family: var(--sans); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { color: var(--rust); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .hero { background: #000; color: var(--cream); padding: 44px 0 52px; }
+  .tag { display: inline-block; background: var(--gold); color: var(--stone); font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; }
+  h1 { font-size: clamp(34px, 7vw, 64px); line-height: 0.98; text-transform: uppercase; letter-spacing: -0.02em; margin: 20px 0 20px; font-weight: 900; }
+  .lede { font-size: 20px; max-width: 34em; margin: 0; }
+  .meta { font-family: var(--mono); font-size: 14px; margin: 18px 0 0; color: var(--gold); }
+  main { padding: 40px 0 72px; }
+  section { margin-top: 52px; }
+  section:first-child { margin-top: 0; }
+  h2 { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; text-transform: uppercase; letter-spacing: -0.01em; margin: 0 0 16px; padding-top: 14px; border-top: var(--edge); font-weight: 900; }
+  p, ul { margin: 0 0 14px; max-width: 38em; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  figure { margin: 8px 0 28px; max-width: 760px; }
+  figure img { display: block; width: 100%; height: auto; border: var(--edge); box-shadow: var(--drop); background: #000; }
+  figure.square { max-width: 460px; }
+  figcaption { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .services-cta { border-top: var(--edge); background: var(--paper); padding: 26px 0; }
+  .services-cta h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: 0.04em; border: 0; padding: 0; }
+  .services-cta p { margin: 0; font-size: 16px; max-width: 640px; }
+  .services-cta p + p { margin-top: 10px; }
+  .services-cta a { font-weight: 700; }
+  footer { border-top: var(--edge); padding: 22px 0 40px; font-family: var(--mono); font-size: 14px; }
+  pre { font-family: var(--mono); font-size: 14px; line-height: 1.5; background: var(--paper); border: var(--edge); padding: 14px 16px; margin: 4px 0 20px; max-width: 760px; overflow-x: auto; white-space: pre-wrap; }
+  code { font-family: var(--mono); font-size: 0.88em; }
+  @media (max-width: 520px) { body { font-size: 17px; } .lede { font-size: 18px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Building TurkeyMan · Part 2</span>
+    <h1>The spec is the product</h1>
+    <p class="lede">turkeycode builds what the spec says, so the spec is where the game is really made. What goes into one, and what happened when one was vague.</p>
+    <p class="meta">By Chad · December 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <p>I don't write TurkeyMan's code. I write its specs. Every run starts from one Markdown file, and turkeycode builds what that file says: no more, and sometimes, when I've left something out, a little less than I meant.</p>
+  <p>Six specs so far, 813 lines between them. The longest is the one building now, the endgame, at 187 lines. That is the whole of my side of the work: a few hundred lines of plain English per run, then a day of waiting and an evening of playing.</p>
+  <p>So the spec is the product. If it's vague, the game is vague in the same place.</p>
+</section>
+
+<section>
+  <h2>What goes in one</h2>
+  <p>Every TurkeyMan spec has the same five sections, in the same order.</p>
+  <ul>
+    <li><strong>Where this runs.</strong> What exists today and what to read before touching anything. turkeycode starts every part fresh, so this is how it learns that the game is plain ES modules with no bundler, that the rules live in <code>src/rules/</code>, and that 311 tests already pass.</li>
+    <li><strong>Hard rules.</strong> The things that never change from run to run: no imported art or audio, original designs only, no new dependencies, keep every working control working.</li>
+    <li><strong>Looking at the game.</strong> How QA sees the game: which browser flags give headless Chrome software WebGL, which tools already drive it, and what can't be judged without a person. The spec says to copy this section into every phase, and the build follows it.</li>
+    <li><strong>What to build.</strong> Numbered parts. turkeycode plans its own phases from them (the endgame's seven parts became eight when it split the last boss from Penny's rescue), but the numbers give it a shape to start from.</li>
+    <li><strong>Final notes.</strong> What to write in the run notes, and the order to do things in.</li>
+  </ul>
+  <p>The hard rules read like this, word for word from the first spec:</p>
+<pre>- No imported art or audio: no model files, images, fonts or sound files. Everything is made in code (three.js geometry, canvas textures, Web Audio).
+- Original designs only. Do not copy the look, name, logo, costume or signature items of any existing character from comics, film, television or games.
+- Keep every control that works today working the same way.</pre>
+  <p>None of that is clever. It's just written down, in the same words every time, so nothing depends on the build remembering what the last run was told.</p>
+</section>
+
+<section>
+  <h2>Write rules a test can check</h2>
+  <p>"The controls should feel right" is useless to a build tool. It can't check it, so it can't keep it. The first spec put the one control rule I cared most about into a form a test could hold:</p>
+<pre>attacks keep his facing unless a robot is within reach</pre>
+  <p>That line became a test in run 1, and it has passed in every run since. Four runs later, punching still doesn't spin TurkeyMan around to face a robot across the plaza.</p>
+  <p>The same goes for what QA is allowed to judge. Every spec, in its "Looking at the game" section, says:</p>
+<pre>What cannot be judged headlessly is feel. Say so in the run notes; do not claim it.</pre>
+  <p>So the run notes have a "what was not checked" section, and it is honest. Frame rate on a real graphics card, sound balance and whether a fight is fun all go in it, every time. Those are mine.</p>
+</section>
+
+<section>
+  <h2>When a spec was vague</h2>
+  <p><strong>Difficulty.</strong> The first two specs described each boss's attacks in detail and said nothing about how hard the fight should be. The build made fights that worked, with telegraphs, health bars and the right attacks, and every one of them could be beaten by standing still and mashing punch and kick. Nothing in the spec said that was wrong, so nothing in QA caught it. I did, by playing.</p>
+  <p>The fix was to stop saying "make it challenging" and say what challenging means. The run 3 spec has this:</p>
+<pre>For each boss add two checks to its tool, both with real key presses and no shortcuts: a "fair" run that uses the fight's mechanic (dodge the telegraph, get behind the shield, smash the valve) and wins without being knocked out, and a "mash" run that only alternates punch and kick without moving and is knocked out before the boss is down.</pre>
+  <p>Every boss since has shipped passing both. It also gave the build the retuned numbers from the earlier bosses (Brine at 560 health, The Yolker at 520) as a reference, so "hard enough" had a number next to it.</p>
+  <p><strong>Describing what exists.</strong> The spec for the end of run 1 said sound was a stub: "<code>sfx.*</code> calls exist in <code>main.js</code>. Find them and give every one a real sound." That wasn't true. There was a small working sound object already. A build told to replace a stub might well have thrown it away. It was caught before that part ran, and the line was changed to say what was really there, and to move it into its own module and extend it. Small, but the spec is the only picture of the code the build starts with. If that picture is wrong, it builds on the wrong thing.</p>
+  <p><strong>Saying what is out of scope.</strong> Runs 2 and 3 were desktop-only. QA checks the page at phone sizes too, and without being told, it would report a keyboard game on a phone as broken and try to fix it. So those specs say:</p>
+<pre>The game is built for a landscape desktop window. Portrait phone framing and touch controls are not part of this slice; do not treat them as defects.</pre>
+  <p>When run 3b added touch controls, the endgame spec swapped that line for its opposite: the touch, full-screen and video tools must all still pass.</p>
+</section>
+
+<section>
+  <h2>When two documents disagree</h2>
+  <p>The endgame has four new villains, and they now have two descriptions each: the spec, and the script for the chapter video that plays before their district. The videos come first, so the models have to match them. The spec says which one wins:</p>
+<pre>Where a script and this spec differ on a look, the script wins; on rules and numbers, this spec wins.</pre>
+  <p>Without that line the build would have to guess. With it, Two-Meat is a carved roast in a split lawyer's suit, as the video script describes, and he still has 550 health, as the spec says.</p>
+</section>
+
+<section>
+  <h2>What I've learned so far</h2>
+  <ul>
+    <li><strong>Say what exists, accurately.</strong> The build trusts the spec's description of the code before it reads the code.</li>
+    <li><strong>Turn taste into checks.</strong> "Hard" became "a mash run loses". "Controls feel right" became "attacks keep his facing".</li>
+    <li><strong>Say what not to fix.</strong> Otherwise QA finds it and fixes it anyway.</li>
+    <li><strong>Say which document wins.</strong> As soon as there are two.</li>
+    <li><strong>Say what can't be checked.</strong> Then the run notes can be trusted about everything else.</li>
+  </ul>
+  <p>None of this is specific to games. It's the same work as writing a good ticket for a good engineer, except this engineer reads every word and does exactly what it says.</p>
+</section>
+
+<section>
+  <h2>Next</h2>
+  <p>The endgame run is building now: the courthouse and Two-Meat are done, and the test kitchen is going in. Next post: <strong>checking a game you can't watch</strong>, or how headless Chrome, three camera angles and a script that presses real keys stand in for a player.</p>
+  <p>Chad</p>
+</section>
+
+</main>
+
+<section class="services-cta">
+  <div class="wrap">
+    <h2>Want something built this way?</h2>
+    <p>TurkeyCode's maker takes on client builds.</p>
+    <p><a href="/contact/">Get in touch</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><a href="/blog/">Blog</a> · <a href="https://turkeyman.turkeycode.ai">Play TurkeyMan</a> · <a href="/contact/">Professional services</a> · <a href="/sdd/">About SDD</a></div>
+</footer>
+</body>
+</html>
