@@ -83,6 +83,7 @@ const BLOG_POSTS = {
   ['/blog/' + BLOG_POST_SLUG + '/']: load('blog/' + BLOG_POST_SLUG + '/index.html'),
   '/blog/auditing-for-quantum-computers/': load('blog/auditing-for-quantum-computers/index.html'),
   '/blog/the-spec-is-the-product/': load('blog/the-spec-is-the-product/index.html'),
+  '/blog/checking-a-game-you-cant-watch/': load('blog/checking-a-game-you-cant-watch/index.html'),
 };
 
 // The contact pages are served the same to every visitor: no cookie is ever
@@ -115,6 +116,11 @@ ASSETS['/favicon.ico'] = { body: load('favicon.ico'), type: 'image/x-icon' };
 ASSETS['/apple-touch-icon.png'] = { body: load('apple-touch-icon.png'), type: 'image/png' };
 ASSETS['/blog/auditing-for-quantum-computers/og.png'] = { body: load('blog/auditing-for-quantum-computers/og.png'), type: 'image/png' };
 ASSETS['/blog/the-spec-is-the-product/og.png'] = { body: load('blog/the-spec-is-the-product/og.png'), type: 'image/png' };
+for (const name of ['two-meat-views.jpg', 'mash-knocked.jpg', 'griddler-warning.jpg']) {
+  const rel = 'blog/checking-a-game-you-cant-watch/' + name;
+  ASSETS['/' + rel] = { body: load(rel), type: 'image/jpeg' };
+}
+ASSETS['/blog/checking-a-game-you-cant-watch/og.png'] = { body: load('blog/checking-a-game-you-cant-watch/og.png'), type: 'image/png' };
 
 // --- Crawler detection --------------------------------------------------------
 // The one place crawler detection lives: a request counts as a crawler when
