@@ -25,6 +25,7 @@ plain text log. No analytics service, no database, no client storage.
 | `/blog/` | The blog index, served to everyone the same |
 | `/blog/writing-a-game-with-turkeycode/` | Building TurkeyMan, part 1, and its four images (`plaza.jpg`, `opening.jpg`, `city-map.jpg`, `mad-platter.jpg`) |
 | `/blog/the-spec-is-the-product/` | Building TurkeyMan, part 2 (no images) |
+| `/blog/checking-a-game-you-cant-watch/` | Building TurkeyMan, part 3, its three images (`two-meat-views.jpg`, `mash-knocked.jpg`, `griddler-warning.jpg`) and link preview image |
 | `/blog/auditing-for-quantum-computers/` | A post-quantum security audit for your codebase (link preview image) |
 
 Video and poster assets are served under `/a/`, `/b/` and at the root, with

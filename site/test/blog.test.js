@@ -166,6 +166,38 @@ test('Building TurkeyMan part 2 is served with its words and services link, untr
   assert.equal(logLines().length, before, 'no event log line');
 });
 
+const CHECK_POST = '/blog/checking-a-game-you-cant-watch/';
+
+test('the index lists Building TurkeyMan part 3, and part 2 links to it', async () => {
+  const html = (await request('/blog/')).body.toString('utf8');
+  assert.ok(html.includes('<a href="' + CHECK_POST + '">'), 'index links to part 3');
+  assert.ok((await request(SPEC_POST)).body.toString('utf8').includes('<a href="' + CHECK_POST + '">'), 'part 2 links to part 3');
+});
+
+test('Building TurkeyMan part 3 is served with its images and preview, untracked', async () => {
+  const before = logLines().length;
+  const res = await request(CHECK_POST);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers['set-cookie'], undefined);
+  const html = res.body.toString('utf8');
+  assert.ok(html.includes("<h1>Checking a game you can't watch</h1>"));
+  assert.ok(html.includes('<a href="/contact/">Get in touch</a>'));
+  assert.ok(!html.includes('/t.js'), 'no tracker');
+  assert.ok(!html.includes('\u2014'), 'no em dashes');
+  for (const name of ['two-meat-views.jpg', 'mash-knocked.jpg', 'griddler-warning.jpg']) {
+    assert.ok(html.includes('src="' + CHECK_POST + name + '"'), name);
+    const img = await request(CHECK_POST + name);
+    assert.equal(img.status, 200, name);
+    assert.equal(img.headers['content-type'], 'image/jpeg', name);
+  }
+  assert.ok(html.includes('<meta property="og:image" content="https://turkeycode.ai' + CHECK_POST + 'og.png">'), 'og:image');
+  const og = await request(CHECK_POST + 'og.png');
+  assert.equal(og.status, 200);
+  assert.equal(og.headers['content-type'], 'image/png');
+  await new Promise((r) => setTimeout(r, 150));
+  assert.equal(logLines().length, before, 'no event log line');
+});
+
 const PQC_POST = '/blog/auditing-for-quantum-computers/';
 
 test('the index lists the post-quantum post too', async () => {
