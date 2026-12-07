@@ -541,7 +541,8 @@ echo "DONE - QA completed at $(date -Iseconds)" > ${verdictDone}
 6. **Write valid JSON** — the verdict file must parse correctly
 7. **NEVER paste terminal output into source files** — if you create test scripts, write clean code only
 8. **Playability check (games/interactive)** — if this is a game or interactive simulation, verify the core loop is actually completable. E.g., can you jump over the first obstacle? Can you score a point? An unbeatable/unplayable game is a BLOCKER, not a warning. Test with default settings — if the user can't succeed in the first 30 seconds, it's broken.
-9. **One turn, and the verdict is the deliverable** — never background a script and wait on it; bound long checks with \`timeout\`; and write ${verdictPath} plus ${verdictDone} before you finish, no matter how the pass went. Ending without a verdict fails the phase on a blocker nobody can act on.
+9. **Existing checks** — the build session re-runs only the check scripts its phase touched. If the acceptance criteria say the project's existing check scripts must keep passing, run them here, one at a time, each bounded with \`timeout\`; if one fails only by timing out, rerun it on its own before calling it a blocker. If they can't all fit in your time, run the ones nearest this phase's changes first and list the rest as not run
+10. **One turn, and the verdict is the deliverable** — never background a script and wait on it; bound long checks with \`timeout\`; and write ${verdictPath} plus ${verdictDone} before you finish, no matter how the pass went. Ending without a verdict fails the phase on a blocker nobody can act on.
 
 Then STOP.
 `.trim();

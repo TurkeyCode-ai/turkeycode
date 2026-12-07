@@ -1,4 +1,4 @@
-import { PHASE_BUILD_TIMEOUT_MS } from './constants';
+import { PHASE_BUILD_TIMEOUT_MS, QA_TIMEOUT_MS } from './constants';
 
 // One build-session limit for both modes: ticket runs (`turkeycode ticket --build-timeout`) and
 // phase runs (`turkeycode run` / `resume`), which read TURKEYCODE_BUILD_TIMEOUT_MIN. A large
@@ -11,6 +11,17 @@ export function resolveBuildTimeoutMs(optionMin?: number, env: NodeJS.ProcessEnv
   const raw = env.TURKEYCODE_BUILD_TIMEOUT_MIN;
   if (raw != null && raw.trim() !== '') return assertMinutes(Number(raw), 'TURKEYCODE_BUILD_TIMEOUT_MIN') * 60_000;
   return PHASE_BUILD_TIMEOUT_MS;
+}
+
+/**
+ * QA-session limit for phase runs: TURKEYCODE_QA_TIMEOUT_MIN, else QA_TIMEOUT_MS (75 minutes).
+ * QA drives the app in a browser; on a slow or shared machine a full pass can need longer.
+ * Gates that use half the QA limit keep using half of the resolved value.
+ */
+export function resolveQaTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.TURKEYCODE_QA_TIMEOUT_MIN;
+  if (raw != null && raw.trim() !== '') return assertMinutes(Number(raw), 'TURKEYCODE_QA_TIMEOUT_MIN') * 60_000;
+  return QA_TIMEOUT_MS;
 }
 
 function assertMinutes(n: number, name: string): number {
