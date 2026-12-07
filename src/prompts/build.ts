@@ -309,6 +309,12 @@ ${getTypeSpecificRules(state.projectType || 'web-fullstack', caps)}${existingRep
 
 ---
 
+## HOW MUCH TO RE-CHECK
+
+Run the project's unit tests and build. Of its slower end-to-end, browser or other check scripts, run only the ones that cover what this phase changed or that this phase's deliverables name, one at a time, each bounded with \`timeout\`. Do NOT re-run every check script in the project before finishing: on a large project that sweep can take hours, and QA runs after you. If an acceptance criterion says every existing check must keep passing, run the ones this phase could have affected and say in your notes which you left for QA.
+
+---
+
 ## VERIFICATION
 
 Before writing build.done, verify:

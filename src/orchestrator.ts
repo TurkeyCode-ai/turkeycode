@@ -3,7 +3,7 @@
  * Phase-based model: N build phases (as many as the work needs), each one Claude session
  */
 
-import { resolveBuildTimeoutMs } from './build-timeout';
+import { resolveBuildTimeoutMs, resolveQaTimeoutMs } from './build-timeout';
 import { readFileSync, existsSync, mkdirSync, writeFileSync, readdirSync, unlinkSync, rmSync, statSync, renameSync } from 'fs';
 import { execSync } from 'child_process';
 import { join, dirname, isAbsolute } from 'path';
@@ -48,7 +48,6 @@ import {
 import {
   RESEARCH_TIMEOUT_MS,
   PLAN_TIMEOUT_MS,
-  QA_TIMEOUT_MS,
   AAR_TIMEOUT_MS,
   FIX_TIMEOUT_MS,
   MAX_BUILD_RETRIES,
@@ -1517,7 +1516,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
       const combinedTask = this.spawner.run({
         cwd: this.workDir,
         prompt: buildQaCombinedPrompt(this.state, phaseNumber, attempt, diffStat, baseRef),
-        timeoutMs: QA_TIMEOUT_MS,
+        timeoutMs: resolveQaTimeoutMs(),
         sessionName: `qa-combined-${attempt}`,
         toolSet: 'core',
         doneFile: `${QA_DIR}/phase-${phaseNumber}/verdict-${attempt}.done`,
@@ -1704,7 +1703,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
       const smokeResult = await this.spawner.run({
         cwd: this.workDir,
         prompt: buildQaSmokePrompt(this.state, phaseNumber, attempt),
-        timeoutMs: QA_TIMEOUT_MS,
+        timeoutMs: resolveQaTimeoutMs(),
         sessionName: `qa-smoke-${attempt}`,
         doneFile: `${QA_DIR}/phase-${phaseNumber}/smoke-${attempt}.done`,
         model: getModelForPhase('qa-smoke')
@@ -1782,7 +1781,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
       const functionalTask = this.spawner.run({
         cwd: this.workDir,
         prompt: buildQaFunctionalPrompt(this.state, phaseNumber, attempt),
-        timeoutMs: QA_TIMEOUT_MS,
+        timeoutMs: resolveQaTimeoutMs(),
         sessionName: `qa-functional-${attempt}`,
         doneFile: `${QA_DIR}/phase-${phaseNumber}/functional-${attempt}.done`,
         model: getModelForPhase('qa-functional')
@@ -1815,7 +1814,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
       await this.spawner.run({
         cwd: this.workDir,
         prompt: buildQaVerdictPrompt(this.state, phaseNumber, attempt),
-        timeoutMs: QA_TIMEOUT_MS / 2,
+        timeoutMs: resolveQaTimeoutMs() / 2,
         sessionName: `qa-verdict-${attempt}`,
         doneFile: `${QA_DIR}/phase-${phaseNumber}/verdict-${attempt}.done`,
         model: getModelForPhase('qa-verdict')
@@ -1955,7 +1954,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
     await this.spawner.run({
       cwd: this.workDir,
       prompt: buildCodeReviewPrompt(this.state, phaseNumber),
-      timeoutMs: QA_TIMEOUT_MS,
+      timeoutMs: resolveQaTimeoutMs(),
       sessionName: `code-review-${phaseNumber}`,
       toolSet: 'core',
       doneFile: `${REVIEWS_DIR}/phase-${phaseNumber}.done`,
@@ -2195,7 +2194,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
       return [await this.spawner.run({
         cwd: this.workDir,
         prompt: buildQaVisualPrompt(this.state, phaseNumber, attempt, caps),
-        timeoutMs: QA_TIMEOUT_MS,
+        timeoutMs: resolveQaTimeoutMs(),
         sessionName: `qa-visual-${attempt}`,
         doneFile: `${qaDir}/visual-${attempt}.done`,
         model: getModelForPhase('qa-visual')
@@ -2205,7 +2204,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
     const captureResult = await this.spawner.run({
       cwd: this.workDir,
       prompt: buildQaVisualPrompt(this.state, phaseNumber, attempt, caps),
-      timeoutMs: QA_TIMEOUT_MS,
+      timeoutMs: resolveQaTimeoutMs(),
       sessionName: `qa-visual-capture-${attempt}`,
       toolSet: 'core',
       doneFile: `${qaDir}/capture-${attempt}.done`,
@@ -2220,7 +2219,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
     const reviewResult = await this.spawner.run({
       cwd: this.workDir,
       prompt: buildQaVisualReviewPrompt(this.state, phaseNumber, attempt, caps),
-      timeoutMs: QA_TIMEOUT_MS / 2,
+      timeoutMs: resolveQaTimeoutMs() / 2,
       sessionName: `qa-visual-review-${attempt}`,
       toolSet: 'core',
       doneFile: `${qaDir}/visual-${attempt}.done`,
@@ -2259,7 +2258,7 @@ When done, create a file: ${qaDir}/quick-fix-${attempt}.done`;
     return [await this.spawner.run({
       cwd: this.workDir,
       prompt: buildQaVisualReviewPrompt(this.state, phaseNumber, attempt, { ...backend.capabilities, subagents: false }),
-      timeoutMs: QA_TIMEOUT_MS / 2,
+      timeoutMs: resolveQaTimeoutMs() / 2,
       sessionName: `qa-visual-review-${attempt}`,
       toolSet: 'core',
       doneFile: `${qaDir}/visual-${attempt}.done`,

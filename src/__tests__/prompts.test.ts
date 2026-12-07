@@ -84,6 +84,15 @@ describe('prompts', () => {
       expect(typeof prompts.buildBuildPhasePrompt).toBe('function');
       expect(prompts.buildBuildPhasePrompt.length).toBeGreaterThanOrEqual(1);
     });
+    it('tells the build to re-check only what the phase touched and leave the full sweep to QA', async () => {
+      const { readFileSync } = await import('fs');
+      const dir = require('path').join(__dirname, '..', 'prompts');
+      const build = readFileSync(require('path').join(dir, 'build.ts'), 'utf8');
+      expect(build).toMatch(/## HOW MUCH TO RE-CHECK/);
+      expect(build).toMatch(/Do NOT re-run every check script in the project before finishing/);
+      const qa = readFileSync(require('path').join(dir, 'qa-combined.ts'), 'utf8');
+      expect(qa).toMatch(/\*\*Existing checks\*\*/);
+    });
   });
 
   describe('QA prompt builders', () => {
