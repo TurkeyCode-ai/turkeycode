@@ -190,7 +190,7 @@ test('Building TurkeyMan part 3 is served with its images and preview, untracked
     assert.equal(img.status, 200, name);
     assert.equal(img.headers['content-type'], 'image/jpeg', name);
   }
-  assert.ok(html.includes('<meta property="og:image" content="https://turkeycode.ai' + CHECK_POST + 'og.png">'), 'og:image');
+  assert.ok(html.includes('<meta property="og:image" content="https://turkeycode.ai' + CHECK_POST + 'og.png?v=2">'), 'og:image');
   const og = await request(CHECK_POST + 'og.png');
   assert.equal(og.status, 200);
   assert.equal(og.headers['content-type'], 'image/png');
