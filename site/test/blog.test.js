@@ -356,10 +356,10 @@ test('every shareable page has a large link-preview card that is served as a 120
 const SERIES = [
   'writing-a-game-with-turkeycode', 'the-spec-is-the-product', 'checking-a-game-you-cant-watch',
   'brine-was-too-easy', 'when-the-build-tool-hits-its-own-limits', 'what-it-cost',
-  'cutscenes-video-or-code', 'touch-controls', 'the-endgame', 'four-heroes-one-screen',
+  'cutscenes-video-or-code', 'touch-controls', 'the-endgame',
 ];
 
-test('Building TurkeyMan parts 4 to 10: listed, served untracked, with a card and working images', async () => {
+test('Building TurkeyMan parts 4 to 9: listed, served untracked, with a card and working images', async () => {
   const index = (await request('/blog/')).body.toString('utf8');
   for (const [i, slug] of SERIES.entries()) {
     if (i < 3) continue;

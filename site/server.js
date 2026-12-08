@@ -94,7 +94,6 @@ const BLOG_POSTS = {
   '/blog/cutscenes-video-or-code/': load('blog/cutscenes-video-or-code/index.html'),
   '/blog/touch-controls/': load('blog/touch-controls/index.html'),
   '/blog/the-endgame/': load('blog/the-endgame/index.html'),
-  '/blog/four-heroes-one-screen/': load('blog/four-heroes-one-screen/index.html'),
 };
 
 // The contact pages are served the same to every visitor: no cookie is ever
@@ -133,7 +132,7 @@ for (const name of ['two-meat-views.jpg', 'mash-knocked.jpg', 'griddler-warning.
 }
 ASSETS['/blog/checking-a-game-you-cant-watch/og.png'] = { body: load('blog/checking-a-game-you-cant-watch/og.png'), type: 'image/png' };
 // Building TurkeyMan parts 4 to 10: each post's card and its JPEG figures.
-for (const slug of ['brine-was-too-easy', 'when-the-build-tool-hits-its-own-limits', 'what-it-cost', 'cutscenes-video-or-code', 'touch-controls', 'the-endgame', 'four-heroes-one-screen']) {
+for (const slug of ['brine-was-too-easy', 'when-the-build-tool-hits-its-own-limits', 'what-it-cost', 'cutscenes-video-or-code', 'touch-controls', 'the-endgame']) {
   ASSETS['/blog/' + slug + '/og.png'] = { body: load('blog/' + slug + '/og.png'), type: 'image/png' };
   for (const name of fs.readdirSync(path.join(SITE_DIR, 'blog', slug))) {
     if (name.endsWith('.jpg')) ASSETS['/blog/' + slug + '/' + name] = { body: load('blog/' + slug + '/' + name), type: 'image/jpeg' };
