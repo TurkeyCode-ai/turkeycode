@@ -61,6 +61,12 @@ const FOOTER_LINK_BLOG_A =
 const FOOTER_LINK_BLOG_B =
   '    <p><a href="/blog/">Blog</a></p>\n';
 
+// The link-preview phase: canonical, Open Graph and Twitter tags in the
+// head of pages A, B and the write-up, pointing at their og.png cards.
+const OG_META_A = "<link rel=\"canonical\" href=\"https://turkeycode.ai/\">\n<meta property=\"og:site_name\" content=\"TurkeyCode\">\n<meta property=\"og:image\" content=\"https://turkeycode.ai/og.png\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:image:alt\" content=\"TurkeyCode: one prompt to a tested app. Open source CLI, MIT.\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"twitter:title\" content=\"TurkeyCode\">\n<meta name=\"twitter:description\" content=\"Unattended development: one prompt in, a tested app out. Open source, any stack, any agent.\">\n<meta name=\"twitter:image\" content=\"https://turkeycode.ai/og.png\">\n";
+const OG_META_B = "<link rel=\"canonical\" href=\"https://turkeycode.ai/\">\n<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"TurkeyCode\">\n<meta property=\"og:title\" content=\"TurkeyCode\">\n<meta property=\"og:description\" content=\"Unattended development: one prompt in, a tested app out. Open source, any stack, any agent.\">\n<meta property=\"og:url\" content=\"https://turkeycode.ai/\">\n<meta property=\"og:image\" content=\"https://turkeycode.ai/og.png\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:image:alt\" content=\"TurkeyCode: one prompt to a tested app. Open source CLI, MIT.\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"twitter:title\" content=\"TurkeyCode\">\n<meta name=\"twitter:description\" content=\"Unattended development: one prompt in, a tested app out. Open source, any stack, any agent.\">\n<meta name=\"twitter:image\" content=\"https://turkeycode.ai/og.png\">\n";
+const OG_META_WRITEUP = "<link rel=\"canonical\" href=\"https://turkeycode.ai/how-it-was-tested/\">\n<meta property=\"og:type\" content=\"article\">\n<meta property=\"og:site_name\" content=\"TurkeyCode\">\n<meta property=\"og:title\" content=\"We tested this site before we built it\">\n<meta property=\"og:description\" content=\"One sentence, simulated visitors and AI agents, then TurkeyCode built the winner in 27 minutes. The numbers, what it found, and what it cannot tell us.\">\n<meta property=\"og:url\" content=\"https://turkeycode.ai/how-it-was-tested/\">\n<meta property=\"og:image\" content=\"https://turkeycode.ai/how-it-was-tested/og.png\">\n<meta property=\"og:image:width\" content=\"1200\">\n<meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:image:alt\" content=\"We tested this site before we built it: 10 of 13 pass marks, built in 27 minutes.\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<meta name=\"twitter:title\" content=\"We tested this site before we built it\">\n<meta name=\"twitter:description\" content=\"One sentence, simulated visitors and AI agents, then TurkeyCode built the winner in 27 minutes. The numbers, what it found, and what it cannot tell us.\">\n<meta name=\"twitter:image\" content=\"https://turkeycode.ai/how-it-was-tested/og.png\">\n";
+
 // Remove each chunk from html, throwing unless it appears exactly once.
 const FAVICON_LINKS =
   '<link rel="icon" href="/favicon.ico" sizes="32x32">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n';
@@ -90,6 +96,9 @@ module.exports = {
   FOOTER_LINK_WRITEUP,
   NAV_LINK_SERVICES_A,
   NAV_LINK_BLOG_A,
+  OG_META_A,
+  OG_META_B,
+  OG_META_WRITEUP,
   TOP_BAR,
   TOP_BAR_CSS,
   FOOTER_LINK_SDD_A,

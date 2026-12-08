@@ -206,7 +206,7 @@ test('nothing under /sdd/ references another host', () => {
   }
   // The shared top bar links out to Docs, npm and GitHub; the page itself does not.
   const sdd = require('./fixtures/additions.js').strip(readSite('sdd/index.html'), [require('./fixtures/additions.js').TOP_BAR]);
-  assert.ok(!/href="https?:\/\//.test(sdd), 'sdd/index.html links stay on this site');
+  assert.ok(!/href="https?:\/\/(?!turkeycode\.ai\/)/.test(sdd), 'sdd/index.html links stay on this site');
 });
 
 // --- Redirects ------------------------------------------------------------------

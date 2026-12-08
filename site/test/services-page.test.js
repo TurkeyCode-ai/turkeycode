@@ -175,8 +175,8 @@ test('head: title, favicon links, canonical, Open Graph and Twitter tags', () =>
   assert.ok(html.includes('<link rel="canonical" href="https://turkeycode.ai/services/">'));
   assert.ok(html.includes('property="og:url" content="https://turkeycode.ai/services/"'));
   assert.ok(html.includes('name="twitter:card"'));
-  assert.ok(!html.includes('og:image'), 'no Open Graph image');
-  assert.ok(!html.includes('twitter:image'), 'no Twitter image');
+  assert.ok(html.includes('<meta property="og:image" content="https://turkeycode.ai/services/og.png">'), 'Open Graph image');
+  assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), 'large Twitter card');
 });
 
 test('exactly one h1, and it is the headline', () => {

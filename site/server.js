@@ -125,6 +125,15 @@ for (const name of ['two-meat-views.jpg', 'mash-knocked.jpg', 'griddler-warning.
   ASSETS['/' + rel] = { body: load(rel), type: 'image/jpeg' };
 }
 ASSETS['/blog/checking-a-game-you-cant-watch/og.png'] = { body: load('blog/checking-a-game-you-cant-watch/og.png'), type: 'image/png' };
+// Link-preview cards for the other shareable pages.
+ASSETS['/og.png'] = { body: load('og.png'), type: 'image/png' };
+ASSETS['/services/og.png'] = { body: load('services/og.png'), type: 'image/png' };
+ASSETS['/blog/og.png'] = { body: load('blog/og.png'), type: 'image/png' };
+ASSETS['/blog/writing-a-game-with-turkeycode/og.png'] = { body: load('blog/writing-a-game-with-turkeycode/og.png'), type: 'image/png' };
+ASSETS['/sdd/og.png'] = { body: load('sdd/og.png'), type: 'image/png' };
+ASSETS['/sdd/whitepaper/og.png'] = { body: load('sdd/whitepaper/og.png'), type: 'image/png' };
+ASSETS['/how-it-was-tested/og.png'] = { body: load('how-it-was-tested/og.png'), type: 'image/png' };
+ASSETS['/contact/og.png'] = { body: load('contact/og.png'), type: 'image/png' };
 
 // --- Crawler detection --------------------------------------------------------
 // The one place crawler detection lives: a request counts as a crawler when

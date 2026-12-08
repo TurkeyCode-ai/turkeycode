@@ -328,3 +328,27 @@ test('crawlers and HEAD requests are not counted as blog views, and the A/B log 
   assert.equal(blogLines().length, before, 'no blog line');
   assert.equal(logLines().length, events, 'no event log line');
 });
+
+test('every shareable page has a large link-preview card that is served as a 1200x630 PNG', async () => {
+  const pages = {
+    'a/index.html': '/og.png', 'b/index.html': '/og.png', 'services/index.html': '/services/og.png',
+    'blog/index.html': '/blog/og.png', 'blog/writing-a-game-with-turkeycode/index.html': '/blog/writing-a-game-with-turkeycode/og.png',
+    'sdd/index.html': '/sdd/og.png', 'sdd/whitepaper/index.html': '/sdd/whitepaper/og.png',
+    'how-it-was-tested/index.html': '/how-it-was-tested/og.png', 'contact/index.html': '/contact/og.png',
+  };
+  for (const [page, img] of Object.entries(pages)) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'site', page), 'utf8');
+    for (const tag of ['og:title', 'og:description', 'og:url', 'twitter:title', 'twitter:description']) {
+      assert.ok(html.includes(tag + '" content="'), page + ' has ' + tag);
+    }
+    assert.ok(html.includes('rel="canonical"'), page + ' has a canonical link');
+    assert.ok(html.includes('<meta property="og:image" content="https://turkeycode.ai' + img + '">'), page + ' og:image');
+    assert.ok(html.includes('<meta name="twitter:image" content="https://turkeycode.ai' + img + '">'), page + ' twitter:image');
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image">'), page + ' large card');
+    const res = await request(img);
+    assert.equal(res.status, 200, img + ' served');
+    assert.equal(res.headers['content-type'], 'image/png', img + ' type');
+    assert.equal(res.body.readUInt32BE(16), 1200, img + ' width');
+    assert.equal(res.body.readUInt32BE(20), 630, img + ' height');
+  }
+});
