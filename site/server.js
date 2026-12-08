@@ -75,6 +75,10 @@ const WRITEUP = load('how-it-was-tested/index.html');
 const SDD_PAGE = load('sdd/index.html');
 const SDD_WHITEPAPER = load('sdd/whitepaper/index.html');
 
+// The services page is outside the test in exactly the same way: no tracker,
+// no cookie, no Vary: Cookie and no event log line.
+const SERVICES_PAGE = load('services/index.html');
+
 // The blog is outside the test in the same way as the SDD pages: no tracker,
 // no cookie, no Vary: Cookie and no event log line.
 const BLOG_INDEX = load('blog/index.html');
@@ -240,6 +244,16 @@ function logBlogView(slug, source) {
   logChain = logChain
     .then(() => fs.promises.appendFile(BLOG_LOG_FILE, line))
     .catch(() => {});
+}
+
+// Where "Book a build call" sends people: $BOOKING_URL when it is a valid
+// https URL, else the contact form.
+function bookingTarget() {
+  try {
+    const u = new URL(process.env.BOOKING_URL || '');
+    if (u.protocol === 'https:') return u.href;
+  } catch { /* not set or not a URL */ }
+  return '/contact/';
 }
 
 // --- Cookie handling --------------------------------------------------------
@@ -897,6 +911,23 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === '/sdd/') return serveUntracked(req, res, SDD_PAGE);
   if (pathname === '/sdd/whitepaper/') return serveUntracked(req, res, SDD_WHITEPAPER);
+
+  if (pathname === '/services') {
+    res.writeHead(301, { Location: '/services/', 'Content-Length': 0 });
+    return res.end();
+  }
+  if (pathname === '/services/') {
+    if (req.method === 'GET' && !crawler) logBlogView('services', blogSource(req, parsed.searchParams));
+    return serveUntracked(req, res, SERVICES_PAGE);
+  }
+  // "Book a build call" goes through here so a click can be counted with no
+  // script on the page. The target is $BOOKING_URL, read at request time;
+  // until it is set to an https URL the button falls back to the contact form.
+  if (pathname === '/services/book') {
+    if (req.method === 'GET' && !crawler) logBlogView('book', blogSource(req, parsed.searchParams));
+    res.writeHead(302, { Location: bookingTarget(), 'Content-Length': 0, 'Cache-Control': 'no-store' });
+    return res.end();
+  }
 
   if (pathname === '/blog' || Object.hasOwn(BLOG_POSTS, pathname + '/')) {
     res.writeHead(301, { Location: pathname + '/', 'Content-Length': 0 });

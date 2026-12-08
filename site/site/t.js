@@ -1,7 +1,7 @@
 /* turkeycode site tracker: counts Copy clicks, outbound link follows and
-   contact link follows (the 'services' event), and tells the server once
-   that this script ran in a visible page (the 'seen' event), which is what
-   makes a visitor count.
+   services and contact link follows (the 'services' event), and tells the
+   server once that this script ran in a visible page (the 'seen' event),
+   which is what makes a visitor count.
    No cookies, no storage, never blocks or cancels the user's action. */
 (function () {
   'use strict';
@@ -106,9 +106,10 @@
     return false;
   }
 
-  /* A same-origin link to the contact page counts as a 'services' event.
-     Only '/contact' and '/contact/' on this origin match; nothing else. */
-  function isContactLink(href) {
+  /* A same-origin link to the services page or the contact page counts as a
+     'services' event. Only '/services', '/services/', '/contact' and
+     '/contact/' on this origin match; nothing else. */
+  function isServicesLink(href) {
     var u;
     try {
       u = new URL(href, doc.baseURI);
@@ -116,7 +117,8 @@
       return false;
     }
     if (u.origin !== new URL(doc.baseURI).origin) return false;
-    return u.pathname === '/contact' || u.pathname === '/contact/';
+    return u.pathname === '/services' || u.pathname === '/services/' ||
+      u.pathname === '/contact' || u.pathname === '/contact/';
   }
 
   function handle(e) {
@@ -131,7 +133,7 @@
     }
     var href = anchorHref(e.target);
     if (!href) return;
-    if (isContactLink(href)) {
+    if (isServicesLink(href)) {
       send('services');
       return;
     }

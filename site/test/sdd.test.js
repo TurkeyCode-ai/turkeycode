@@ -319,7 +319,7 @@ test('flow 6: the five pages each carry exactly one About SDD footer link; A and
     assert.equal(anchors[anchors.length - 2], '<a href="/blog/">Blog</a>', rel + ': it follows the Blog link');
     assert.equal(
       anchors[anchors.length - 3],
-      '<a href="/contact/">Professional services</a>',
+      '<a href="/services/">Professional services</a>',
       rel + ': Blog follows the Professional services link'
     );
   }
