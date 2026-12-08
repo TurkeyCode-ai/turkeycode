@@ -169,6 +169,7 @@ test('the pages differ from their pre-phase fixtures only by the block, its CSS 
         additions.FOOTER_LINK_SDD_A,
         additions.FOOTER_LINK_BLOG_A,
         additions.NAV_LINK_SERVICES_A,
+        additions.NAV_LINK_BLOG_A,
       ]),
       fs.readFileSync(refA, 'utf8'),
       'page A minus the additions is the reference site'
@@ -181,15 +182,15 @@ test('the pages differ from their pre-phase fixtures only by the block, its CSS 
       additions.FOOTER_LINK_B,
       additions.FOOTER_LINK_SDD_B,
       additions.FOOTER_LINK_BLOG_B,
-      additions.HERO_SERVICES_CSS_B,
-      additions.HERO_SERVICES_LINK_B,
+      additions.TOP_BAR_CSS,
+      additions.TOP_BAR,
     ]),
     fs.readFileSync(path.join(__dirname, 'fixtures', 'b-before-services.html'), 'utf8'),
     'page B minus the additions is the stored fixture'
   );
   const writeup = readSite('how-it-was-tested/index.html');
   assert.equal(
-    additions.strip(writeup, [additions.FOOTER_LINK_WRITEUP, additions.FOOTER_LINK_SDD_WRITEUP, additions.FAVICON_LINKS]),
+    additions.strip(writeup, [additions.FOOTER_LINK_WRITEUP, additions.FOOTER_LINK_SDD_WRITEUP, additions.FAVICON_LINKS, additions.TOP_BAR_CSS, additions.TOP_BAR]),
     fs.readFileSync(path.join(__dirname, 'fixtures', 'writeup-before-services.html'), 'utf8'),
     'the write-up minus the footer link is the stored fixture'
   );
@@ -367,32 +368,30 @@ test("page A's top bar nav carries a Services link to /services/", () => {
   );
 });
 
-test("page B's hero carries exactly one small Services link to /services/ and still no top bar", () => {
-  const html = readSite('b/index.html');
-  assert.ok(!html.includes('<header'), 'page B has no top bar');
-  assert.ok(!html.includes('<nav'), 'page B has no nav');
-  const hero = /<div class="hero">[\s\S]*?<\/div>\s*<\/div>/.exec(html);
-  assert.ok(hero, 'page B has a hero');
-  assert.ok(
-    hero[0].includes('<a class="hero-services" href="/services/">Services</a>'),
-    'the hero carries the Services link'
-  );
-  // Exactly one Services link on the whole page, same accessible name as A's:
-  const links = [...html.matchAll(/<a [^>]*>Services<\/a>/g)].map((m) => m[0]);
-  assert.equal(links.length, 1, 'exactly one Services link on page B');
-  assert.ok(links[0].includes('href="/services/"'), 'and it points at /services/');
-  // Styled like A's nav links: uppercase, bold, 15px, cream, on the hero.
-  assert.ok(html.includes(additions.HERO_SERVICES_CSS_B), 'the hero link CSS is present');
-  const css = additions.HERO_SERVICES_CSS_B;
-  for (const rule of [
-    'font-size: 15px',
-    'font-weight: 700',
-    'text-transform: uppercase',
-    'color: var(--cream)',
-    'right: 20px',
-  ]) {
-    assert.ok(css.includes(rule), 'hero link CSS has ' + rule);
+test('every page carries the same top bar: Services, Blog, Docs, npm, GitHub', () => {
+  const pages = [
+    'a/index.html', 'b/index.html', 'services/index.html', 'blog/index.html',
+    'blog/auditing-for-quantum-computers/index.html', 'blog/writing-a-game-with-turkeycode/index.html',
+    'blog/the-spec-is-the-product/index.html', 'blog/checking-a-game-you-cant-watch/index.html',
+    'contact/index.html', 'contact/thanks/index.html', 'contact/try-again.html',
+    'how-it-was-tested/index.html', 'sdd/index.html', 'sdd/whitepaper/index.html',
+  ];
+  for (const page of pages) {
+    const html = readSite(page);
+    const bars = html.match(/<header class="top">/g) || [];
+    assert.equal(bars.length, 1, page + ' has exactly one top bar');
+    const nav = /<header class="top">[\s\S]*?<nav>([\s\S]*?)<\/nav>/.exec(html)[1];
+    const labels = [...nav.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]);
+    assert.deepEqual(labels, ['Services', 'Blog', 'Docs', 'npm', 'GitHub'], page + ' nav items');
+    assert.ok(nav.includes('href="/services/"') && nav.includes('href="/blog/"'), page + ' nav links');
+    const current = [...nav.matchAll(/aria-current="page">([^<]+)</g)].map((m) => m[1]);
+    const want = page.startsWith('blog/') ? ['Blog'] : page.startsWith('services/') ? ['Services'] : [];
+    assert.deepEqual(current, want, page + ' marks the current section');
   }
+  // Page B: the old hero link is gone, so it has exactly one Services link, like A.
+  const b = readSite('b/index.html');
+  assert.ok(!b.includes('hero-services'), 'page B no longer has the hero Services link');
+  assert.equal((b.match(/>Services<\/a>/g) || []).length, 1, 'one Services link on page B');
 });
 
 test('every Professional services footer link on the site points at /services/, never /contact/', () => {

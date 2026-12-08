@@ -246,6 +246,7 @@ test('flow 8: pages A and B carry no write-up wording: page A is the reference p
         additions.FOOTER_LINK_SDD_A,
         additions.FOOTER_LINK_BLOG_A,
         additions.NAV_LINK_SERVICES_A,
+        additions.NAV_LINK_BLOG_A,
       ]),
       fs.readFileSync(ref, 'utf8'),
       'site/a/index.html is the reference plus only the services additions'
