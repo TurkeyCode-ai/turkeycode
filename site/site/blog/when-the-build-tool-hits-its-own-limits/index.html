@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>When the build tool hits its own limits | TurkeyCode</title>
+<meta name="description" content="Part 5 of Building TurkeyMan: one build cut off twice at 90 minutes, then a second one cut off at 90, 90 and 150. More time wasn't the fix. The fix went into turkeycode itself.">
+<link rel="canonical" href="https://turkeycode.ai/blog/when-the-build-tool-hits-its-own-limits/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TurkeyCode">
+<meta property="og:title" content="When the build tool hits its own limits">
+<meta property="og:description" content="Part 5 of Building TurkeyMan: one build cut off twice at 90 minutes, then a second one cut off at 90, 90 and 150. More time wasn't the fix. The fix went into turkeycode itself.">
+<meta property="og:url" content="https://turkeycode.ai/blog/when-the-build-tool-hits-its-own-limits/">
+<meta property="og:image" content="https://turkeycode.ai/blog/when-the-build-tool-hits-its-own-limits/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="When the build tool hits its own limits, Building TurkeyMan part 5, on the turkeycode blog">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When the build tool hits its own limits">
+<meta name="twitter:description" content="Part 5 of Building TurkeyMan: one build cut off twice at 90 minutes, then a second one cut off at 90, 90 and 150. More time wasn't the fix. The fix went into turkeycode itself.">
+<meta name="twitter:image" content="https://turkeycode.ai/blog/when-the-build-tool-hits-its-own-limits/og.png">
+<style>
+  :root {
+    --cream: #f6ecd9; --paper: #fffaf0; --stone: #2a221c; --rust: #b4441c; --gold: #d9952b; --muted: #6b5d50;
+    --edge: 3px solid var(--stone); --drop: 6px 6px 0 var(--rust);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cream); color: var(--stone); font-family: var(--sans); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { color: var(--rust); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .hero { background: #000; color: var(--cream); padding: 44px 0 52px; }
+  .tag { display: inline-block; background: var(--gold); color: var(--stone); font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; }
+  h1 { font-size: clamp(34px, 7vw, 64px); line-height: 0.98; text-transform: uppercase; letter-spacing: -0.02em; margin: 20px 0 20px; font-weight: 900; }
+  .lede { font-size: 20px; max-width: 34em; margin: 0; }
+  .meta { font-family: var(--mono); font-size: 14px; margin: 18px 0 0; color: var(--gold); }
+  main { padding: 40px 0 72px; }
+  section { margin-top: 52px; }
+  section:first-child { margin-top: 0; }
+  h2 { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; text-transform: uppercase; letter-spacing: -0.01em; margin: 0 0 16px; padding-top: 14px; border-top: var(--edge); font-weight: 900; }
+  p, ul { margin: 0 0 14px; max-width: 38em; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  figure { margin: 8px 0 28px; max-width: 760px; }
+  figure img { display: block; width: 100%; height: auto; border: var(--edge); box-shadow: var(--drop); background: #000; }
+  figure.square { max-width: 460px; }
+  figcaption { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .services-cta { border-top: var(--edge); background: var(--paper); padding: 26px 0; }
+  .services-cta h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: 0.04em; border: 0; padding: 0; }
+  .services-cta p { margin: 0; font-size: 16px; max-width: 640px; }
+  .services-cta p + p { margin-top: 10px; }
+  .services-cta a { font-weight: 700; }
+  footer { border-top: var(--edge); padding: 22px 0 40px; font-family: var(--mono); font-size: 14px; }
+  pre { font-family: var(--mono); font-size: 14px; line-height: 1.5; background: var(--paper); border: var(--edge); padding: 14px 16px; margin: 4px 0 20px; max-width: 760px; overflow-x: auto; white-space: pre-wrap; }
+  code { font-family: var(--mono); font-size: 0.88em; }
+  @media (max-width: 520px) { body { font-size: 17px; } .lede { font-size: 18px; } }
+  .top { border-bottom: var(--edge); background: var(--paper); color: var(--stone); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: inherit; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.4; }
+  .top nav a { color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+  .top nav a:hover, .top nav a:focus-visible, .top nav a[aria-current="page"] { color: inherit; border-bottom-color: var(--rust); }
+  @media (max-width: 520px) { .top .wrap { flex-wrap: wrap; row-gap: 6px; } .top nav { flex-wrap: wrap; gap: 12px; font-size: 13px; } .top nav a.npm { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="TurkeyCode home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#b4441c"/><circle cx="16" cy="12" r="6" fill="#f6ecd9"/><path d="M12.5 26l2-11h3l2 11z" fill="#f6ecd9"/></svg>
+      TurkeyCode
+    </a>
+    <nav>
+      <a href="/services/">Services</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode#readme">Docs</a>
+      <a class="npm" href="https://www.npmjs.com/package/turkeycode">npm</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Building TurkeyMan · Part 5</span>
+    <h1>When the build tool hits its own limits</h1>
+    <p class="lede">Run 3's last part was cut off twice at exactly 90 minutes. I raised the limit. In run 4 a part was cut off at 90, 90 and then 150. The limit wasn't the problem, and the fix went into turkeycode itself.</p>
+    <p class="meta">By Chad · December 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <p>Run 3 added four villains and Penny's trail of clues. It took 21 hours and 44 minutes of session time, and it nearly didn't finish. Its last part stopped twice, both times at exactly 90 minutes. Three days later the endgame run stopped the same way, and then again with more time.</p>
+  <p>Both times the game was fine. The thing that broke was turkeycode, the tool building it. This post is about what was wrong, and what changed in turkeycode because of it.</p>
+</section>
+
+<section>
+  <h2>How a build session ends</h2>
+  <p>Every part of a run is one build session: one agent, a fresh context, the part's scope and its acceptance criteria. When the agent thinks the part is done, it writes a small marker file that says so. turkeycode checks for that file. No file, no part.</p>
+  <p>A build session gets 90 minutes. If it hasn't written the marker by then, turkeycode stops it and counts the attempt as failed, even if the work is nearly all there. It tries twice. Each try starts fresh. After the second, the run stops and waits for <code>turkeycode resume</code>.</p>
+  <p>For most parts, 90 minutes is plenty.</p>
+</section>
+
+<section>
+  <h2>Run 3: Penny's clues</h2>
+  <p>Part 7 was the story: Penny's signs in the four new districts, a tool that checks them, the read me and the run notes. It was cut off at 90 minutes, then cut off again at 90, and the run stopped overnight.</p>
+  <p>The first question was whether the machine was the problem. It wasn't: memory was 60% free, and a test <code>claude -p</code> call answered in 4 seconds. The part had simply hit the limit.</p>
+  <p>Most of the work was there. The four clues, their props and tests, the updated story tool and a fix for the Poison Gravy check were committed. The read me, 182 lines of run notes and a change to the upgrades tool were written but not committed. All 269 tests passed.</p>
+  <figure>
+    <img src="/blog/when-the-build-tool-hits-its-own-limits/penny-place-card.jpg" alt="The District cleared card in the banquet hall, with a sign of Penny: A place card, in her hand. Dropped as they took her through: They are taking me to the courthouse." width="1500" height="1036" loading="lazy">
+    <figcaption>One of part 7's four clues, on the banquet hall's cleared card.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>A setting nobody read</h2>
+  <p>turkeycode already had a setting for this. <code>TURKEYCODE_BUILD_TIMEOUT_MIN</code> went in ten days earlier for ticket runs, the mode that works from Jira tickets. Phase runs, the mode TurkeyMan uses, never read it. Their limit was a fixed 90 minutes in the code.</p>
+  <p>So that night I changed turkeycode: phase runs read the same setting, and the default stays 90. Then I set it to 150 and resumed run 3 at 1:30 am. Part 7 finished building at 3:29, passed QA after fixes, and merged at 5:42.</p>
+  <p>The resume did one other thing. When it starts, turkeycode commits anything left uncommitted in the project, under one fixed message. Here that was the half-finished part 7:</p>
+<pre>chore: ignore turkeycode runtime state (.turkey/)
+
+ README.md                       |  46 ++++++----
+ docs/runs/2026-12-02-slice-3.md | 182 ++++++++++++++++++++++++++++++++++++++++
+ tools/upgrades.cjs              |  19 +++--
+ 3 files changed, 225 insertions(+), 22 deletions(-)</pre>
+  <p>Nothing was lost, but the message says nothing about what's in it. It did the same thing in run 4.</p>
+</section>
+
+<section>
+  <h2>Run 4: the same wall</h2>
+  <p>The fix sat on a local branch. On December 3, I rebuilt turkeycode from main, and the fix went with it. Nobody noticed, because the endgame run's first three parts each built in under 90 minutes.</p>
+  <p>Part 4 was the high rooftops and the Court of Fowls. It was cut off at 90 minutes twice, and the run stopped. By then it had already committed five pieces of work: the Court's rules and tests, the chicken, duck and elder models, the high rooftops, tuning after the fair and mash checks, and a turkarang fix.</p>
+  <figure>
+    <img src="/blog/when-the-build-tool-hits-its-own-limits/high-rooftops-roof-2.jpg" alt="TurkeyMan seen from behind on a wet rooftop at night in the rain, beside a lit brick building, with the text Roof 2 of 4, The high rooftops" width="1500" height="1036" loading="lazy">
+    <figcaption>The high rooftops, run 4's part 4. Its build was cut off three times.</figcaption>
+  </figure>
+  <p>I put the fix back on top of main, set 150 minutes and resumed at 1:03 am. At 3:33 the part was cut off again, at 150 minutes, with nothing new committed.</p>
+  <p>Sixty more minutes and no new commits. That isn't a session that's nearly done. So before giving it more time, I looked at what it was doing.</p>
+</section>
+
+<section>
+  <h2>It wasn't the time</h2>
+  <p>The spec says every existing tool must still pass. A tool here is a script that plays one district or one feature in headless Chrome with real key presses. The build session read that line literally. Before writing its marker, it re-ran every tool in the game: about 25 of them, at 5 to 10 minutes each.</p>
+  <p>It started them four at a time. Under that load they timed out, so it re-ran them one by one. The attempt was still on that sweep when 150 minutes ran out. And since each attempt starts fresh, the next one started the same sweep from the top. It was already running tools four at a time again.</p>
+  <p>Its own notes showed the new high-rooftops tool passing, and every older tool it had got to before the cut-off. The part's own work was done. It just couldn't stop checking.</p>
+  <p>I stopped that attempt and resumed at 3:38 am with 240 minutes. Part 4 was built at 4:28, passed QA after one round of fixes, and merged at 5:57. The three attempts that were cut off had used five and a half hours.</p>
+</section>
+
+<section>
+  <h2>What went into turkeycode</h2>
+  <p>Raising the limit got both runs through. It didn't fix anything. A session with four hours re-runs everything just the same; it only gets to finish. On December 7, two changes went into turkeycode's main branch.</p>
+  <p><strong>Phase runs read the time limit setting.</strong> The fix from run 3, merged for good this time. The default stays 90 minutes.</p>
+  <p><strong>A build re-checks only what it touched.</strong> The build prompt now has this section:</p>
+<pre>## HOW MUCH TO RE-CHECK
+
+Run the project's unit tests and build. Of its slower end-to-end, browser or
+other check scripts, run only the ones that cover what this phase changed or
+that this phase's deliverables name, one at a time, each bounded with `timeout`.
+Do NOT re-run every check script in the project before finishing: on a large
+project that sweep can take hours, and QA runs after you.</pre>
+  <p>The full sweep moves to QA. When the acceptance criteria say every existing check must keep passing, QA runs them, one at a time, and reruns a check that timed out on its own before calling it a failure. The same change added a QA time limit setting, default 75 minutes. The commit message puts the cost plainly: on a project with about 30 slow browser checks, a phase needed about 4 hours instead of 1.5.</p>
+</section>
+
+<section>
+  <h2>Did it work?</h2>
+  <p>Run 5, four heroes on one screen, started 22 minutes after the second change went in. Its build sessions, from its own log:</p>
+<pre>build 1          1 h 34 m
+build 2          4 h  0 m   cut off
+build 2, retry   2 h 30 m
+build 3            28 m
+build 4          1 h  7 m
+build 5            58 m
+build 6            55 m
+build 7          1 h 17 m</pre>
+  <p>Six of seven parts built on the first try. The last part's notes show the new rule at work: 18 slower tools were not rerun in that part and were left for QA, by name.</p>
+  <p>Part 2 still ran out its 4 hours once. That part made every robot and boss from runs 1 to 3 choose between heroes. <mark>[Chad: do you know why run 5's part 2 ran out its 4 hours? If not, say so, e.g. "I haven't found out why yet."]</mark></p>
+</section>
+
+<section>
+  <h2>What I've learned so far</h2>
+  <ul>
+    <li><strong>A time limit is a signal.</strong> When a session hits it, look at what the session was doing before you give it more time.</li>
+    <li><strong>No new commits means stuck, not slow.</strong> Part 4's 150-minute attempt committed nothing. That was the tell.</li>
+    <li><strong>Agents follow the spec literally.</strong> "Every tool must still pass" turned into a full sweep at the end of every build. Say when and where a check should run.</li>
+    <li><strong>Check what changed, sweep at the end.</strong> The build checks its own part. QA checks everything, once.</li>
+    <li><strong>Merge fixes to the tool.</strong> A fix on a local branch lasted until the next rebuild. Run 4 went back to 90 minutes and nobody noticed until part 4.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Next</h2>
+  <p>Cut-off sessions cost money too, and they're hard to count: a session that's stopped mid-way doesn't report its cost. Next post: <a href="/blog/what-it-cost/"><strong>what it cost</strong></a>, run by run.</p>
+  <p>Chad</p>
+</section>
+
+</main>
+
+<section class="services-cta">
+  <div class="wrap">
+    <h2>Want something built this way?</h2>
+    <p>TurkeyCode's maker takes on client builds.</p>
+    <p><a href="/contact/">Get in touch</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><a href="/blog/">Blog</a> · <a href="https://turkeyman.turkeycode.ai">Play TurkeyMan</a> · <a href="/services/">Professional services</a> · <a href="/sdd/">About SDD</a></div>
+</footer>
+</body>
+</html>

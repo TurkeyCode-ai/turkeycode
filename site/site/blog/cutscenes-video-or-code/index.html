@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Cutscenes: video or code? | TurkeyCode</title>
+<meta name="description" content="The one thing in TurkeyMan not made in code. Part 7 of Building TurkeyMan: the chapter videos, the scripts written for them, how the game plays them, and what they cost in megabytes.">
+<link rel="canonical" href="https://turkeycode.ai/blog/cutscenes-video-or-code/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TurkeyCode">
+<meta property="og:title" content="Cutscenes: video or code?">
+<meta property="og:description" content="The one thing in TurkeyMan not made in code. Part 7 of Building TurkeyMan: the chapter videos, the scripts written for them, how the game plays them, and what they cost in megabytes.">
+<meta property="og:url" content="https://turkeycode.ai/blog/cutscenes-video-or-code/">
+<meta property="og:image" content="https://turkeycode.ai/blog/cutscenes-video-or-code/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cutscenes: video or code?, Building TurkeyMan part 7, on the turkeycode blog">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cutscenes: video or code?">
+<meta name="twitter:description" content="The one thing in TurkeyMan not made in code. Part 7 of Building TurkeyMan: the chapter videos, the scripts written for them, how the game plays them, and what they cost in megabytes.">
+<meta name="twitter:image" content="https://turkeycode.ai/blog/cutscenes-video-or-code/og.png">
+<style>
+  :root {
+    --cream: #f6ecd9; --paper: #fffaf0; --stone: #2a221c; --rust: #b4441c; --gold: #d9952b; --muted: #6b5d50;
+    --edge: 3px solid var(--stone); --drop: 6px 6px 0 var(--rust);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cream); color: var(--stone); font-family: var(--sans); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { color: var(--rust); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .hero { background: #000; color: var(--cream); padding: 44px 0 52px; }
+  .tag { display: inline-block; background: var(--gold); color: var(--stone); font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; }
+  h1 { font-size: clamp(34px, 7vw, 64px); line-height: 0.98; text-transform: uppercase; letter-spacing: -0.02em; margin: 20px 0 20px; font-weight: 900; }
+  .lede { font-size: 20px; max-width: 34em; margin: 0; }
+  .meta { font-family: var(--mono); font-size: 14px; margin: 18px 0 0; color: var(--gold); }
+  main { padding: 40px 0 72px; }
+  section { margin-top: 52px; }
+  section:first-child { margin-top: 0; }
+  h2 { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; text-transform: uppercase; letter-spacing: -0.01em; margin: 0 0 16px; padding-top: 14px; border-top: var(--edge); font-weight: 900; }
+  p, ul { margin: 0 0 14px; max-width: 38em; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  figure { margin: 8px 0 28px; max-width: 760px; }
+  figure img { display: block; width: 100%; height: auto; border: var(--edge); box-shadow: var(--drop); background: #000; }
+  figure.square { max-width: 460px; }
+  figcaption { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .services-cta { border-top: var(--edge); background: var(--paper); padding: 26px 0; }
+  .services-cta h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: 0.04em; border: 0; padding: 0; }
+  .services-cta p { margin: 0; font-size: 16px; max-width: 640px; }
+  .services-cta p + p { margin-top: 10px; }
+  .services-cta a { font-weight: 700; }
+  footer { border-top: var(--edge); padding: 22px 0 40px; font-family: var(--mono); font-size: 14px; }
+  pre { font-family: var(--mono); font-size: 14px; line-height: 1.5; background: var(--paper); border: var(--edge); padding: 14px 16px; margin: 4px 0 20px; max-width: 760px; overflow-x: auto; white-space: pre-wrap; }
+  code { font-family: var(--mono); font-size: 0.88em; }
+  @media (max-width: 520px) { body { font-size: 17px; } .lede { font-size: 18px; } }
+  .top { border-bottom: var(--edge); background: var(--paper); color: var(--stone); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: inherit; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.4; }
+  .top nav a { color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+  .top nav a:hover, .top nav a:focus-visible, .top nav a[aria-current="page"] { color: inherit; border-bottom-color: var(--rust); }
+  @media (max-width: 520px) { .top .wrap { flex-wrap: wrap; row-gap: 6px; } .top nav { flex-wrap: wrap; gap: 12px; font-size: 13px; } .top nav a.npm { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="TurkeyCode home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#b4441c"/><circle cx="16" cy="12" r="6" fill="#f6ecd9"/><path d="M12.5 26l2-11h3l2 11z" fill="#f6ecd9"/></svg>
+      TurkeyCode
+    </a>
+    <nav>
+      <a href="/services/">Services</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode#readme">Docs</a>
+      <a class="npm" href="https://www.npmjs.com/package/turkeycode">npm</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Building TurkeyMan · Part 7</span>
+    <h1>Cutscenes: video or code?</h1>
+    <p class="lede">Every model, texture and sound in TurkeyMan is made in code. The chapter videos are not. This is why there is one exception, how the game plays them, and what they cost.</p>
+    <p class="meta">By Chad · December 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <p>The first rule of TurkeyMan is that everything is made in code: no imported art, fonts or audio. In part 1 I said the chapter videos were the one exception, and that I'd come back to them. This is that post.</p>
+  <p>There are fourteen video slots: an opening before the plaza fight, one before each of the eleven districts, one when Penny is freed and one before the ending. Eight are made and live, 00 to 07, from the opening through the rooftop chase. Together they run 4 minutes 36 seconds and weigh 122 MB. The game's own code is about 1.7 MB.</p>
+</section>
+
+<section>
+  <h2>The decision</h2>
+  <p>It went into the roadmap on December 2, in one line from me: "we will be adding videos before each chapter with openart." The note under it sets the terms. The videos are an exception to "no imported art or audio", for these videos only. I make them in OpenArt. The game itself stays made in code, with no new runtime dependencies.</p>
+  <p>The next question was how many. The answer was fourteen ("14 is fine"), one per chapter, and the plaza doesn't need its own because the opening plays right before it. That freed a slot for the rescue.</p>
+  <p><mark>[Chad: why video for these moments instead of more code-made scenes. What you wanted them to do that you didn't think a run could build.]</mark></p>
+</section>
+
+<section>
+  <h2>What the code already did</h2>
+  <p>The game had story moments before it had videos, all made in code:</p>
+  <ul>
+    <li><strong>The opening card.</strong> Three lines over the plaza on a new game: "Penny Plume runs the diner on Main Street. / The robots took her tonight. / Find her."</li>
+    <li><strong>Boss entrances.</strong> From run 2's spec: "a name card and a two-second beat before the fight", with letterbox bars and both fighters held still.</li>
+    <li><strong>Clue cards.</strong> Each district ends with a sign Penny was there: her apron in a cage, a note in her handwriting, an order pad with a clue.</li>
+    <li><strong>The ending.</strong> A final card, and an ending theme of about 16 seconds made from oscillators.</li>
+  </ul>
+  <p>All of those are text and the game's own models, held still for a moment. None of them has a camera move, a character acting, or Penny. Penny wasn't modelled in the game at all until run 4. The opening video was the first place anyone saw her.</p>
+  <figure>
+    <img src="/blog/cutscenes-video-or-code/penny-fights-back.jpg" alt="Penny, a turkey in a cherry-red diner uniform and cream apron, grips a rolling pin in her diner; a squat olive robot lies on the tiles in front of her with its head knocked off" width="1280" height="720" loading="lazy">
+    <figcaption>From the opening video: Penny knocks a robot's head off with her rolling pin. Her in-game model was built from this video.</figcaption>
+  </figure>
+  <p><mark>[Chad: what you think code-made cutscenes could and could not have done here, if you considered them.]</mark></p>
+</section>
+
+<section>
+  <h2>A script for every video</h2>
+  <p>Each video has a script in <code>docs/videos/</code>, written before the video is made. The README there sets rules every video shares:</p>
+  <ul>
+    <li><strong>The look.</strong> Gobbleton at night: rain, wet cobbles, warm orange lamps, dark towers of small lit windows. Stylised 3D, chunky and toy-like, as in the game. Not photoreal.</li>
+    <li><strong>Length.</strong> 30 to 45 seconds: five or six clips of 5 to 8 seconds, ending on a 1 to 2 second fade to black.</li>
+    <li><strong>Sound.</strong> Music and effects, no dialogue. The cards in the game carry the words.</li>
+    <li><strong>Story shape.</strong> Each district's video opens on the clue found at the end of the last district, shows where it points, and ends with the villain waiting, so the boss's entrance in the game picks up from it.</li>
+  </ul>
+  <p>Then each script describes its characters and lists its shots. Every shot line is a prompt to start from, with a length. This is the feed mill's, before Killer Crock:</p>
+<pre>4. Low and slow (7 s). Deep in the mill, a red glow. A dial turns from LOW to HIGH by itself. The base of something squat starts to glow.
+5. Killer Crock (7 s). He steps out of the steam, lid rattling, oven mitts flexing, cord dragging behind. His indicator-lamp eyes blink on. He settles in to wait. Cut to black.</pre>
+  <p>The opening's script was longer: eight shots, 45 to 60 seconds. The finished opening is 50.4 seconds. Main Street's is 37.2. The six after it are each 31 to 32 seconds.</p>
+  <p><mark>[Chad: how you actually made them in OpenArt. How many tries a clip took, how the clips were joined, how long one video took you.]</mark></p>
+</section>
+
+<section>
+  <h2>Two descriptions, both directions</h2>
+  <p>The first eight videos came after their villains. So the scripts point at reference images in <code>docs/videos/reference/</code>: front, side, back and three-quarter renders of each villain, taken from the game. The opening's script says to upload them to OpenArt as character and style references.</p>
+  <figure>
+    <img src="/blog/cutscenes-video-or-code/crock-video-and-game.jpg" alt="Two views of Killer Crock, a walking slow cooker in red enamel with a domed glass lid, a black control panel for a face with one amber and one red lamp for eyes, and white oven mitts for hands. Left, a close frame from the feed mill video in smoke; right, the game's model standing in the rain in a ring of orange light" width="1500" height="540" loading="lazy">
+    <figcaption>Killer Crock in the feed mill video (left) and the game's own model (right). The model came first; the video was made from its renders.</figcaption>
+  </figure>
+  <p>For the endgame it went the other way. The scripts for the last four districts were written before those villains existed, and the endgame spec told the run to build to them (my note on December 5: "follow video script"). The "Characters" section of each script became the design for Two-Meat, the Griddler, the Court of Fowls and Ra's al Ghoulash, and for the look of each district. Part 2 covered the line that settles any disagreement: "Where a script and this spec differ on a look, the script wins; on rules and numbers, this spec wins."</p>
+  <p>Penny went the same way. The video settled her look, and run 4 built her model next to two stills from it.</p>
+  <p>Now that run 4 has built them, the loop has closed. Renders of the endgame villains, the stew pot, the cage and Penny's game model are in the reference folder for videos 08 to 13.</p>
+</section>
+
+<section>
+  <h2>When the video model drifts</h2>
+  <p>Every villain is designed from the food in its name, and the scripts say so. They didn't say enough: a video model left to itself drifts toward people. Two-Meat is a carved roast, one half white meat and one half dark, and early clips didn't always keep him a roast.</p>
+  <p>Those clips didn't go in the game. The scripts now have a rule: no villain is ever a person. They are food, kitchen machines or birds. If a clip gives a villain human skin, hair, hands or a human face, it is regenerated. Prompts say "white meat" and "dark meat", and always "one character".</p>
+  <p>The game's model didn't have this problem: the run built the roast the script describes. <mark>[Chad: your take on why the video model drifted toward people, and how many clips had to be regenerated.]</mark></p>
+</section>
+
+<section>
+  <h2>How the game plays them</h2>
+  <p>The whole player is one file, <code>src/chapterVideo.js</code>, 92 lines. The rules it follows came from the roadmap before any video existed:</p>
+  <ul>
+    <li><strong>Optional.</strong> If the file is missing, broken or won't play, the chapter starts as it always has. A missing video isn't marked as seen, so it plays once the file is added.</li>
+    <li><strong>Once.</strong> Each video plays the first time its chapter starts in a game. A district replayed from the map doesn't play it again. A new game resets them.</li>
+    <li><strong>Skippable.</strong> Any key, click or tap skips it, except M, which mutes it along with the game. Key presses in the first 400 ms are ignored, so a key held from the title doesn't skip the opening.</li>
+    <li><strong>The game holds still.</strong> Nothing moves underneath, keys held going in are let go, and the mouse is released without pausing the game.</li>
+  </ul>
+  <p>One thing only showed up with real files: some stop a fraction short of the length their container states and never send an "ended" event. The player treats the last quarter second as the end, and a playhead stuck near the end as well.</p>
+</section>
+
+<section>
+  <h2>Videos the runs never see</h2>
+  <p>The videos aren't in git. <code>media/</code> is ignored, and I add the folder by hand before deploying. The specs for runs 4 and 5 say the videos "are never created, edited or committed by this run".</p>
+  <p>That keeps the checking honest. Under automation no video plays unless the page has <code>?video=1</code>, so every tool sees the game exactly as before. One tool, <code>tools/video.cjs</code>, turns them on and checks ten cases, including: the video covers the screen, M mutes it, a key skips it, it ends on its own, Continue skips it, a district's video plays once, and a missing file (served as a 404) starts the opening, a district, the rescue and the ending at once. It took 154 seconds in the last run.</p>
+  <p>It has to launch Google Chrome, not the Chromium that comes with Playwright, because that Chromium can't decode H.264.</p>
+</section>
+
+<section>
+  <h2>Size and loading</h2>
+  <p>All eight are H.264 at 1280 by 720, 30 frames a second. The roadmap asked for files ideally under 20 MB. They range from 11.2 MB (the feed mill) to 18.6 MB (the opening).</p>
+  <p>For scale: the game's own code, <code>index.html</code> and every source file except the tests, is about 1.7 MB, and three.js adds 2.1 MB. The opening video alone is almost five times the size of both together.</p>
+  <p>So the opening starts loading while the title card is up, on a new game only. District videos load when their district starts, and the video stays hidden until it is actually playing, so a slow load never shows a black frame.</p>
+</section>
+
+<section>
+  <h2>Phones</h2>
+  <p>Touch controls came in run 3b, and the opening video came along with little change. A tap already skipped it. The run made the hint say "Tap to skip" instead of "Any key to skip", and under touch it became a larger pill clear of the screen's safe area.</p>
+  <p>The touch tool checks it on an emulated iPhone 13 held sideways: tap the title, the video covers the screen and plays, a tap skips it, the opening card shows and wave 1 starts. Phones get the same 720p file as desktop, scaled to fit.</p>
+  <p><mark>[Chad: anything you noticed playing the videos on your own phone or iPad: load time, data use, sound.]</mark></p>
+  <p>The online co-op spec already has a line for them: when a video plays on the host, it plays for every guest, and the game holds until the host's video ends or the host skips it.</p>
+</section>
+
+<section>
+  <h2>What I've learned so far</h2>
+  <ul>
+    <li><strong>Make the exception optional.</strong> The game works with no videos at all, so a missing file is never a bug and the runs never need the files.</li>
+    <li><strong>Write the script first.</strong> It is a prompt for the video and, for the endgame, the design for the code.</li>
+    <li><strong>Say which description wins.</strong> Two documents describing one villain will disagree.</li>
+    <li><strong>Tell the video model what not to draw.</strong> Saying what a villain is wasn't enough; the scripts now say what it isn't.</li>
+    <li><strong>Count the megabytes.</strong> 122 MB of video next to 1.7 MB of game is a trade worth knowing you made.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Next</h2>
+  <p>Six videos to go: the four endgame districts, the rescue and the ending. Their villains are built now, so the references are the game's own renders.</p>
+  <p>Next post: <a href="/blog/touch-controls/"><strong>touch controls</strong></a>. Making a keyboard game playable on a phone.</p>
+  <p>Chad</p>
+</section>
+
+</main>
+
+<section class="services-cta">
+  <div class="wrap">
+    <h2>Want something built this way?</h2>
+    <p>TurkeyCode's maker takes on client builds.</p>
+    <p><a href="/contact/">Get in touch</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><a href="/blog/">Blog</a> · <a href="https://turkeyman.turkeycode.ai">Play TurkeyMan</a> · <a href="/services/">Professional services</a> · <a href="/sdd/">About SDD</a></div>
+</footer>
+</body>
+</html>
