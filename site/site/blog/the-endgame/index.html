@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>The endgame | TurkeyCode</title>
+<meta name="description" content="Part 9 of Building TurkeyMan: the run that finished the game. Four last districts, a final boss built from the other bosses' code, saving Penny Plume, the ending, and a script that plays all twelve districts from a fresh save.">
+<link rel="canonical" href="https://turkeycode.ai/blog/the-endgame/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TurkeyCode">
+<meta property="og:title" content="The endgame">
+<meta property="og:description" content="Part 9 of Building TurkeyMan: the run that finished the game. Four last districts, a final boss built from the other bosses' code, saving Penny Plume, the ending, and a script that plays all twelve districts from a fresh save.">
+<meta property="og:url" content="https://turkeycode.ai/blog/the-endgame/">
+<meta property="og:image" content="https://turkeycode.ai/blog/the-endgame/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The endgame, Building TurkeyMan part 9, on the turkeycode blog">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The endgame">
+<meta name="twitter:description" content="Part 9 of Building TurkeyMan: the run that finished the game. Four last districts, a final boss built from the other bosses' code, saving Penny Plume, the ending, and a script that plays all twelve districts from a fresh save.">
+<meta name="twitter:image" content="https://turkeycode.ai/blog/the-endgame/og.png">
+<style>
+  :root {
+    --cream: #f6ecd9; --paper: #fffaf0; --stone: #2a221c; --rust: #b4441c; --gold: #d9952b; --muted: #6b5d50;
+    --edge: 3px solid var(--stone); --drop: 6px 6px 0 var(--rust);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cream); color: var(--stone); font-family: var(--sans); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { color: var(--rust); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .hero { background: #000; color: var(--cream); padding: 44px 0 52px; }
+  .tag { display: inline-block; background: var(--gold); color: var(--stone); font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; }
+  h1 { font-size: clamp(34px, 7vw, 64px); line-height: 0.98; text-transform: uppercase; letter-spacing: -0.02em; margin: 20px 0 20px; font-weight: 900; }
+  .lede { font-size: 20px; max-width: 34em; margin: 0; }
+  .meta { font-family: var(--mono); font-size: 14px; margin: 18px 0 0; color: var(--gold); }
+  main { padding: 40px 0 72px; }
+  section { margin-top: 52px; }
+  section:first-child { margin-top: 0; }
+  h2 { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; text-transform: uppercase; letter-spacing: -0.01em; margin: 0 0 16px; padding-top: 14px; border-top: var(--edge); font-weight: 900; }
+  p, ul { margin: 0 0 14px; max-width: 38em; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  figure { margin: 8px 0 28px; max-width: 760px; }
+  figure img { display: block; width: 100%; height: auto; border: var(--edge); box-shadow: var(--drop); background: #000; }
+  figure.square { max-width: 460px; }
+  figcaption { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .services-cta { border-top: var(--edge); background: var(--paper); padding: 26px 0; }
+  .services-cta h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: 0.04em; border: 0; padding: 0; }
+  .services-cta p { margin: 0; font-size: 16px; max-width: 640px; }
+  .services-cta p + p { margin-top: 10px; }
+  .services-cta a { font-weight: 700; }
+  footer { border-top: var(--edge); padding: 22px 0 40px; font-family: var(--mono); font-size: 14px; }
+  pre { font-family: var(--mono); font-size: 14px; line-height: 1.5; background: var(--paper); border: var(--edge); padding: 14px 16px; margin: 4px 0 20px; max-width: 760px; overflow-x: auto; white-space: pre-wrap; }
+  code { font-family: var(--mono); font-size: 0.88em; }
+  @media (max-width: 520px) { body { font-size: 17px; } .lede { font-size: 18px; } }
+  .top { border-bottom: var(--edge); background: var(--paper); color: var(--stone); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: inherit; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.4; }
+  .top nav a { color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+  .top nav a:hover, .top nav a:focus-visible, .top nav a[aria-current="page"] { color: inherit; border-bottom-color: var(--rust); }
+  @media (max-width: 520px) { .top .wrap { flex-wrap: wrap; row-gap: 6px; } .top nav { flex-wrap: wrap; gap: 12px; font-size: 13px; } .top nav a.npm { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="TurkeyCode home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#b4441c"/><circle cx="16" cy="12" r="6" fill="#f6ecd9"/><path d="M12.5 26l2-11h3l2 11z" fill="#f6ecd9"/></svg>
+      TurkeyCode
+    </a>
+    <nav>
+      <a href="/services/">Services</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode#readme">Docs</a>
+      <a class="npm" href="https://www.npmjs.com/package/turkeycode">npm</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Building TurkeyMan · Part 9</span>
+    <h1>The endgame</h1>
+    <p class="lede">Run 4 finished TurkeyMan: the last four districts, the last four bosses, Penny's rescue and an ending. Then a script played the whole game, all twelve districts, from a fresh save to the final card.</p>
+    <p class="meta">By Chad · December 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <p>The endgame spec was 187 lines, the longest I've written for this game. It had seven numbered parts; turkeycode planned eight phases from them, splitting the last boss from Penny's rescue. The spec went in just after noon on 5 December and the last part was committed the next afternoon. The test count went from 311 to 393.</p>
+  <p>Time and cost have their own post. This one is about what the run built, and how it checked that the game can be played from start to finish.</p>
+</section>
+
+<section>
+  <h2>Four more districts</h2>
+  <p>The first eight districts sit in a ring round the plaza. The run put the last four outside it, 195 m from the plaza's centre, each on a new street branching off one of run 3's, so no plaza building had to move. A courthouse with a floor split into pale and dark stone. A test kitchen floored with cast-iron griddle plates. High rooftops with chimneys, coops lit from inside and weathervanes that swing round to point at you. And the Leftover Pit, a deep round pit under the city with a 34 m rock wall, stacks of giant covered dishes, and light coming up through cracks in the floor. Rain fell inside it in the first renders. It doesn't now.</p>
+  <p>They open one at a time, in that order. The save format went up a version, and a save from runs 2 and 3 still loads.</p>
+</section>
+
+<section>
+  <h2>Three of the last four bosses</h2>
+  <p>Part 3 covered the first two. Two-Meat, the carved roast in the courthouse, snaps a wishbone before every attack, and the winning half decides between quick slices and a slow slam. The Griddler comes after a puzzle: three riddles written for this game, in batter on the griddle, with the answers on the plates ("Stuffed every November / and never once full"). Step on a wrong plate and it heats.</p>
+  <p>The high rooftops are a gauntlet over four roofs, each reached only by grapple or glide. Chickens in butcher-paper capes rush in pairs. Ducks keep back, throw trussing needles, and when hurt glide ahead to the next roof to wait for you. Fall to the street and you're back on the last roof you reached.</p>
+  <figure>
+    <img src="/blog/the-endgame/court-of-fowls.jpg" alt="TurkeyMan from behind on a wet slate roof at night, facing one of the three elders: a white bird in a butcher-paper cape with a roasting-pan lid for a hat, by a brick chimney with an iron cockerel weathervane. The boss bar reads The Court of Fowls, guarded, wait for an opening." width="1100" height="760" loading="lazy">
+    <figcaption>On the last roof: one of the three elders, under the bar they share.</figcaption>
+  </figure>
+  <p>On the last roof, three elders, a rooster, a hen and a drake in roasting-pan lids, share one bar and take turns. The run also changed a move I already had: the turkarang's wide arc passed beside ducks that kept back, so it now curves in towards them.</p>
+</section>
+
+<section>
+  <h2>A last boss made of the others</h2>
+  <p>The final villain is a 3.2 m figure of paprika-red stew, with beef and potato in his shoulders, steam coming off him, ember-orange eyes and a crown of bay leaves. He rises out of a giant stew pot three times, 350 health each, and each rise he wears a prop from earlier villains and fights with their attacks.</p>
+  <figure>
+    <img src="/blog/the-endgame/ghoulash-rise-3.jpg" alt="The stew villain, a huge red figure with lumps of beef and potato on his shoulders, glowing orange eyes, a crown of bay leaves and a silver cloche on his head, stands over TurkeyMan beside the rim of a giant iron stew pot. The bar reads Rise 3 of 3, and the hint under it says Penny is in the cage, throw a turkarang at its chain." width="1100" height="760" loading="lazy">
+    <figcaption>His third rise, in The Mad Platter's cloche. The hint under the bar is about Penny.</figcaption>
+  </figure>
+  <p>He doesn't fake those attacks. Run 1 moved the game's rules into small modules that need no renderer and use seeded randomness, and every villain since was built that way. So his first rise calls the splash and puddle code from Brine's module and the heat vents from Killer Crock's; the second, The Yolker's egg bombs and Mr. Deep Freeze's beam; the third, The Mad Platter's serving domes and Two-Meat's wishbone. Six villains' rules, reused rather than copied.</p>
+  <p>Between rises he sinks into the pot, and three slams on its rim tip it before he can climb out with the next prop. The first tuning let a masher beat his first life; that kind of retune is part 4's story.</p>
+</section>
+
+<section>
+  <h2>Saving Penny</h2>
+  <p>Penny Plume hangs in a birdcage over the pot. Once his second life is gone, a turkarang at the cage chain breaks it, the cage drops, and she hops out. In his last rise she fights beside you with her rolling pin. She picks her own targets, can't be knocked out (she's knocked back and gets up), and her blows stagger him so yours land. Her rules are tested like any robot's.</p>
+  <p>She broke the difficulty check first. With her free, a script that never moved and only mashed won his last rise in 48 seconds, because her staggers kept breaking his attacks. The run changed four things: she staggers him only while he walks in, he comes straight back after, her blows do 3, and he recovers in 1.3 seconds instead of 1.7. Then the masher was knocked out in 59 seconds, and the fair run with her still won.</p>
+  <p>Freeing her isn't required to win; the hint just keeps asking. <mark>[Chad: did you free Penny on your first playthrough, and did you notice the chain before you read the hint?]</mark></p>
+</section>
+
+<section>
+  <h2>The ending</h2>
+  <p>After his last rise the game runs 2.5 seconds at quarter speed, then shows a final card over the pit, TurkeyMan and Penny by the cold pot: three short lines, the totals for the whole game (time, robots scrapped, districts, knock-outs), and an ending theme of about 16 seconds made only from oscillators. Then Play again, or Keep exploring.</p>
+  <p>I won't give away the lines. Keep exploring I will: Penny's diner door has hung torn off its hinges since run 2. Choose it and you're on Main Street with the townspeople out, the door mended, the Open sign straight, and Penny out front. Walk up and she cheers.</p>
+  <figure>
+    <img src="/blog/the-endgame/diner-mended.jpg" alt="TurkeyMan from behind on a rainy Main Street at night, facing Penny's red and cream diner. The door is upright with a lit porthole and a neon Open sign, and Penny, a hen in a red dress and cream apron holding a rolling pin, stands by the step." width="1280" height="720" loading="lazy">
+    <figcaption>Where the whole-game script ends: Main Street, the diner door mended, Penny out front.</figcaption>
+  </figure>
+  <p><mark>[Chad: what it was like to play through to the ending yourself the first time, in a sentence or two.]</mark></p>
+  <p>Two chapter videos belong here, at the rescue and before the final card. Neither existed when the run finished, so it only checked that a missing video lets the moment carry on. Videos are part 7.</p>
+</section>
+
+<section>
+  <h2>Playing the whole game with a script</h2>
+  <p>Every district and boss already had its own tool. The spec asked for one more, to play every district in shortened form from a fresh save to the ending and print what it saw: <code>tools/wholegame.cjs</code>.</p>
+  <p>It wipes the save, sets one robot a wave, and checks the title reads "0 of 12 districts cleared". Then, in the order the city opens them, it walks into each district, fights with real key presses until a robot is scrapped (25 seconds at most), clears it, answers the cards and walks on. It forces one knock-out in the plaza to see it counted. After the pit it checks the final card (three lines, "12 of 12", both buttons, totals that match the save), presses Enter on Keep exploring, and checks the door is mended and Penny is there.</p>
+  <p>It takes shortcuts and prints every one: jumping to each district's start, clearing each district, the forced knock-out. So it proves the route: every district opens in turn, starts, clears and lets you leave, and every card shows. It doesn't prove a boss can be beaten. Each boss's own fair run does that.</p>
+  <p>The first version fought a fixed 10 seconds per district. Sharing the machine with other tools, the game ran slowly enough that it scrapped too few robots to pass. Now it fights until one is down.</p>
+</section>
+
+<section>
+  <h2>What the final sweep caught</h2>
+  <p>Before finishing, the run re-ran every tool, on a machine at a load average of about 20. It found the Leftover Pit over its draw-call budget: 530 looking in against 465, and 608 looking back against 484. The pot, cage and Penny went in during the last two fight phases, and neither re-ran the measurement. The cage was 136 meshes, 103 of them Penny, all casting shadows, so each was drawn twice. Inside the bars and lit from below, the shadow didn't show anyway. With the caged Penny and the bars casting none, the pit came down to 397 and 474.</p>
+  <p>Part 3 told the other half: re-checking everything after every part cost hours, so turkeycode now has a build re-check only what its part touched. This is why the sweep at the end has to stay.</p>
+</section>
+
+<section>
+  <h2>What wasn't checked</h2>
+  <p>The usual list: how the fights feel at full speed, whether the tells read in time, whether the rim slam and the chain are obvious without the bar, how it all sounds, and frame rate on a real phone (touch was emulated). Breaking out of a serving dome by touch isn't driven by any tool, and the notes say so.</p>
+</section>
+
+<section>
+  <h2>What I've learned</h2>
+  <ul>
+    <li><strong>Keep rules apart from rendering.</strong> It's why the last boss could reuse six villains' attacks for real.</li>
+    <li><strong>Re-measure anything that adds to the scene.</strong> The pit was under budget until two phases added to it.</li>
+    <li><strong>An ally can help the wrong player.</strong> Penny's help first went to the one standing still.</li>
+    <li><strong>A whole-game script proves the route, not the fights.</strong> Make it print its shortcuts.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Next</h2>
+  <p>The whole game is live: <a href="https://turkeyman.turkeycode.ai">play TurkeyMan</a> from the plaza to the pit, and read the final card's three lines yourself.</p>
+  <p>One line in the endgame spec was for later: every new villain had to pick its target from a list of heroes, tested with two, though the game had one. The next run used it.</p>
+  <p>Next post: <a href="/blog/four-heroes-one-screen/"><strong>up to four heroes on one screen</strong></a>.</p>
+  <p>Chad</p>
+</section>
+
+</main>
+
+<section class="services-cta">
+  <div class="wrap">
+    <h2>Want something built this way?</h2>
+    <p>TurkeyCode's maker takes on client builds.</p>
+    <p><a href="/contact/">Get in touch</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><a href="/blog/">Blog</a> · <a href="https://turkeyman.turkeycode.ai">Play TurkeyMan</a> · <a href="/services/">Professional services</a> · <a href="/sdd/">About SDD</a></div>
+</footer>
+</body>
+</html>

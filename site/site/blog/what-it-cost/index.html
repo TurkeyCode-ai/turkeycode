@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>What it cost | TurkeyCode</title>
+<meta name="description" content="The TurkeyMan runs that recorded a cost add up to $288.29 and 96 hours of agent sessions. Part 6 of Building TurkeyMan: what each run cost, what the money went on, and where it was wasted.">
+<link rel="canonical" href="https://turkeycode.ai/blog/what-it-cost/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TurkeyCode">
+<meta property="og:title" content="What it cost">
+<meta property="og:description" content="The TurkeyMan runs that recorded a cost add up to $288.29 and 96 hours of agent sessions. Part 6 of Building TurkeyMan: what each run cost, what the money went on, and where it was wasted.">
+<meta property="og:url" content="https://turkeycode.ai/blog/what-it-cost/">
+<meta property="og:image" content="https://turkeycode.ai/blog/what-it-cost/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What it cost, Building TurkeyMan part 6, on the turkeycode blog">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What it cost">
+<meta name="twitter:description" content="The TurkeyMan runs that recorded a cost add up to $288.29 and 96 hours of agent sessions. Part 6 of Building TurkeyMan: what each run cost, what the money went on, and where it was wasted.">
+<meta name="twitter:image" content="https://turkeycode.ai/blog/what-it-cost/og.png">
+<style>
+  :root {
+    --cream: #f6ecd9; --paper: #fffaf0; --stone: #2a221c; --rust: #b4441c; --gold: #d9952b; --muted: #6b5d50;
+    --edge: 3px solid var(--stone); --drop: 6px 6px 0 var(--rust);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cream); color: var(--stone); font-family: var(--sans); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { color: var(--rust); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .hero { background: #000; color: var(--cream); padding: 44px 0 52px; }
+  .tag { display: inline-block; background: var(--gold); color: var(--stone); font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; }
+  h1 { font-size: clamp(34px, 7vw, 64px); line-height: 0.98; text-transform: uppercase; letter-spacing: -0.02em; margin: 20px 0 20px; font-weight: 900; }
+  .lede { font-size: 20px; max-width: 34em; margin: 0; }
+  .meta { font-family: var(--mono); font-size: 14px; margin: 18px 0 0; color: var(--gold); }
+  main { padding: 40px 0 72px; }
+  section { margin-top: 52px; }
+  section:first-child { margin-top: 0; }
+  h2 { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; text-transform: uppercase; letter-spacing: -0.01em; margin: 0 0 16px; padding-top: 14px; border-top: var(--edge); font-weight: 900; }
+  p, ul { margin: 0 0 14px; max-width: 38em; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  figure { margin: 8px 0 28px; max-width: 760px; }
+  figure img { display: block; width: 100%; height: auto; border: var(--edge); box-shadow: var(--drop); background: #000; }
+  figure.square { max-width: 460px; }
+  figcaption { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .services-cta { border-top: var(--edge); background: var(--paper); padding: 26px 0; }
+  .services-cta h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: 0.04em; border: 0; padding: 0; }
+  .services-cta p { margin: 0; font-size: 16px; max-width: 640px; }
+  .services-cta p + p { margin-top: 10px; }
+  .services-cta a { font-weight: 700; }
+  footer { border-top: var(--edge); padding: 22px 0 40px; font-family: var(--mono); font-size: 14px; }
+  pre { font-family: var(--mono); font-size: 14px; line-height: 1.5; background: var(--paper); border: var(--edge); padding: 14px 16px; margin: 4px 0 20px; max-width: 760px; overflow-x: auto; white-space: pre-wrap; }
+  code { font-family: var(--mono); font-size: 0.88em; }
+  .table-wrap { max-width: 760px; margin: 4px 0 8px; overflow-x: auto; border: var(--edge); box-shadow: var(--drop); background: var(--paper); }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.4; }
+  .table-wrap.runs td:nth-child(2) { min-width: 9.5em; }
+  .table-wrap.runs th { white-space: normal; }
+  .table-wrap.runs td:first-child { white-space: nowrap; }
+  th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid #d9cbb4; }
+  th { background: var(--stone); color: var(--cream); font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.total td { font-weight: 700; border-top: var(--edge); border-bottom: 0; }
+  .table-note { font-family: var(--mono); font-size: 14px; color: var(--muted); margin: 14px 0 24px; max-width: 760px; }
+  @media (max-width: 520px) { body { font-size: 17px; } .lede { font-size: 18px; } table { font-size: 14px; } th, td { padding: 7px 8px; } }
+  .top { border-bottom: var(--edge); background: var(--paper); color: var(--stone); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: inherit; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.4; }
+  .top nav a { color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+  .top nav a:hover, .top nav a:focus-visible, .top nav a[aria-current="page"] { color: inherit; border-bottom-color: var(--rust); }
+  @media (max-width: 520px) { .top .wrap { flex-wrap: wrap; row-gap: 6px; } .top nav { flex-wrap: wrap; gap: 12px; font-size: 13px; } .top nav a.npm { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="TurkeyCode home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#b4441c"/><circle cx="16" cy="12" r="6" fill="#f6ecd9"/><path d="M12.5 26l2-11h3l2 11z" fill="#f6ecd9"/></svg>
+      TurkeyCode
+    </a>
+    <nav>
+      <a href="/services/">Services</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode#readme">Docs</a>
+      <a class="npm" href="https://www.npmjs.com/package/turkeycode">npm</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Building TurkeyMan · Part 6</span>
+    <h1>What it cost</h1>
+    <p class="lede">The TurkeyMan runs that recorded a cost add up to $288.29 and 96 hours of agent sessions, and that is a floor, not a total. This is what each run cost, what the money went on, and where it bought nothing.</p>
+    <p class="meta">By Chad · December 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <p>Every turkeycode session ends with the agent CLI reporting how long it ran, how many tokens it used and what it cost. turkeycode writes one record per session to the run's audit log, and at the end of a run it adds them up into a table: by stage and by part. This post is those tables, for every TurkeyMan run so far.</p>
+  <p>Three things to know before the numbers.</p>
+  <ul>
+    <li><strong>The cost is the CLI's figure.</strong> Every dollar amount here is what the claude CLI reported at the end of a session. turkeycode only adds them up. It is not an invoice. <mark>[Chad: say what you actually paid for these runs (subscription or API), if you want to; the records only have the CLI's figure.]</mark></li>
+    <li><strong>A session that is cut off reports nothing.</strong> If a session hits its time limit, the CLI never prints its total, so there is no cost for it, and its tokens are only counted up to where it stopped. Every total below leaves those sessions out, so every total is low.</li>
+    <li><strong>Session time is not clock time.</strong> It adds up every session, and QA runs two sessions side by side, so session time can come out longer than the run itself. I give both.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Run by run</h2>
+  <div class="table-wrap runs">
+    <table>
+      <thead>
+        <tr><th>Run</th><th>What it built</th><th class="n">Sessions</th><th class="n">Session time</th><th class="n">Clock time</th><th class="n">Cost</th><th class="n">Sessions with a cost</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1, parts 1 to 3</td><td>Rules and tests, the first robots, Brine</td><td class="n">26</td><td class="n">2 h 08 m</td><td class="n">1 h 50 m</td><td class="n">$19.66</td><td class="n">26 of 26</td></tr>
+        <tr><td>1, part 4</td><td>The log stops as part 4 starts</td><td class="n">none</td><td class="n">none</td><td class="n">none</td><td class="n">none</td><td class="n"></td></tr>
+        <tr><td>1b</td><td>Parts 4 and 5 again: game loop, sound, HUD, read me</td><td class="n">none</td><td class="n">none</td><td class="n">1 h 10 m</td><td class="n">none</td><td class="n"></td></tr>
+        <tr><td>2</td><td>The city map, upgrades, three districts, four bosses</td><td class="n">60</td><td class="n">11 h 19 m</td><td class="n">10 h 57 m</td><td class="n">$58.04</td><td class="n">54 of 60</td></tr>
+        <tr><td>3</td><td>Four more villains: the harbour, the gravy works, the banquet hall, the rooftops; Penny's clues</td><td class="n">69</td><td class="n">21 h 44 m</td><td class="n">23 h 05 m</td><td class="n">$56.20</td><td class="n">60 of 69</td></tr>
+        <tr><td>3b</td><td>Touch controls and phone screens</td><td class="n">36</td><td class="n">9 h 15 m</td><td class="n">8 h 52 m</td><td class="n">$20.81</td><td class="n">34 of 36</td></tr>
+        <tr><td>4</td><td>The endgame: four districts and bosses, Penny's rescue, the ending</td><td class="n">76</td><td class="n">28 h 19 m</td><td class="n">27 h 07 m</td><td class="n">$84.78</td><td class="n">70 of 76</td></tr>
+        <tr><td>5</td><td>Three sidekicks, up to four heroes at once</td><td class="n">59</td><td class="n">23 h 29 m</td><td class="n">21 h 52 m</td><td class="n">$48.80</td><td class="n">57 of 59</td></tr>
+        <tr class="total"><td>Total</td><td>Runs with records (derived)</td><td class="n">326</td><td class="n">96 h 14 m</td><td class="n"></td><td class="n">$288.29</td><td class="n">301 of 326</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">"none" means the logs have no record of it. Clock time is from the run log's first line to its last. The total row is my sum of the rows above it: $19.66 + $58.04 + $56.20 + $20.81 + $84.78 + $48.80 = $288.29.</p>
+  <p>Run 1's main log has no cost table, which is why part 1 of this series said its cost wasn't recorded. Its audit log turned up since, but it covers only the first three parts: the run log just stops as part 4 begins. <mark>[Chad: why run 1 stopped as part 4 started (its log just ends), if you remember.]</mark> Run 1b redid parts 4 and 5 later that day, and nothing from it recorded a cost.</p>
+  <p>Run 3's clock time is longer than its session time because it sat stopped for 2 hours and 11 minutes, after its last part was cut off twice, until the run was restarted. Run 4 at $84.78 is the most expensive, and it was the biggest run: eight parts, four bosses and the ending.</p>
+  <p>Twenty-five sessions in runs 2 to 5 never reported a cost. Eight of them were build sessions that ran into their time limit. More on those below.</p>
+</section>
+
+<section>
+  <h2>What the money went on</h2>
+  <p>Each run's table splits cost by stage. Here they are side by side.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Stage</th><th class="n">Run 1 (1 to 3)</th><th class="n">Run 2</th><th class="n">Run 3</th><th class="n">Run 3b</th><th class="n">Run 4</th><th class="n">Run 5</th><th class="n">All</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Preflight</td><td class="n">$0.01</td><td class="n">$0.02</td><td class="n">$0.02</td><td class="n">$0.01</td><td class="n">$0.04</td><td class="n">$0.01</td><td class="n">$0.11</td></tr>
+        <tr><td>Plan</td><td class="n">$0.54</td><td class="n">$0.49</td><td class="n">$0.62</td><td class="n">$0.34</td><td class="n">$0.51</td><td class="n">$0.51</td><td class="n">$3.01</td></tr>
+        <tr><td>Build</td><td class="n">$9.28</td><td class="n">$47.97</td><td class="n">$46.11</td><td class="n">$11.41</td><td class="n">$65.26</td><td class="n">$34.44</td><td class="n">$214.47</td></tr>
+        <tr><td>QA, with visual</td><td class="n">$3.48</td><td class="n">$4.79</td><td class="n">$5.72</td><td class="n">$4.59</td><td class="n">$7.29</td><td class="n">$8.87</td><td class="n">$34.74</td></tr>
+        <tr><td>Review</td><td class="n">$1.01</td><td class="n">$1.25</td><td class="n">$1.05</td><td class="n">$1.02</td><td class="n">$1.54</td><td class="n">$2.38</td><td class="n">$8.25</td></tr>
+        <tr><td>Fix</td><td class="n">$5.34</td><td class="n">$3.53</td><td class="n">$2.19</td><td class="n">$3.44</td><td class="n">$9.66</td><td class="n">$2.58</td><td class="n">$26.74</td></tr>
+        <tr><td>Merge fix</td><td class="n"></td><td class="n"></td><td class="n">$0.29</td><td class="n"></td><td class="n">$0.15</td><td class="n"></td><td class="n">$0.44</td></tr>
+        <tr><td>Polish</td><td class="n"></td><td class="n"></td><td class="n">$0.20</td><td class="n"></td><td class="n">$0.33</td><td class="n"></td><td class="n">$0.53</td></tr>
+        <tr class="total"><td>Total</td><td class="n">$19.66</td><td class="n">$58.04</td><td class="n">$56.20</td><td class="n">$20.81</td><td class="n">$84.78</td><td class="n">$48.80</td><td class="n">$288.29</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Each cell is rounded to the cent, so run 2's column adds up to $58.05 and run 5's to $48.79. The totals are the CLI's own, from the unrounded figures. The All column is my sum of each row, and it adds up to $288.29.</p>
+  <ul>
+    <li><strong>Build is most of it.</strong> $214.47 of $288.29, or 74%. It was the biggest line in every run, from 47% of run 1's first three parts to 83% of run 2. In runs 1 and 5, whose audit logs I have in full, build and fix sessions ran on Opus.</li>
+    <li><strong>QA is most of the time, and little of the money.</strong> $34.74 in all, 12%. In runs 1 and 5, QA and review sessions ran on Sonnet. In run 5, QA took 9 h 33 m of session time for $8.87; the build took 12 h 47 m for $34.44. Of run 5's QA money, $4.82 went on visual QA (taking the screenshots, then a separate blind review of them) and $4.05 on the combined smoke and functional session. The twelve visual review sessions took 9 minutes in all and still cost more than the twelve captures.</li>
+    <li><strong>Research cost nothing</strong>, because it never ran. Every run started from a written spec, and turkeycode skips research when it has one.</li>
+    <li><strong>Planning and review are cheap.</strong> One plan session per run, 34 to 62 cents. Code review ran 36 times for $8.25, about 23 cents each (derived).</li>
+    <li><strong>Polish was nearly free.</strong> Run 3's pass fixed 15 warnings for $0.20, and run 4's fixed 51 for $0.33. The other runs had no polish pass.</li>
+  </ul>
+  <p>Most of the tokens are the model re-reading what it has already read. Run 5 used 823.5 thousand output tokens and 135.3 million cache-read tokens. A long session re-reads its context on every turn. Each cached token is cheap, and there are a great many of them.</p>
+</section>
+
+<section>
+  <h2>Where it was wasted: cut-off sessions</h2>
+  <p>Every session has a time limit. When a build session hits it, turkeycode stops it and tries the part once more; if that is cut off too, the run stops. Eight build sessions were cut off:</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Run</th><th>Part</th><th class="n">Cut off after</th><th class="n">Session time</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3</td><td>4: the banquet hall, The Mad Platter</td><td class="n">90 m</td><td class="n">1 h 30 m</td></tr>
+        <tr><td>3</td><td>7: Penny's story, read me and run notes</td><td class="n">90 m, 90 m</td><td class="n">3 h 00 m</td></tr>
+        <tr><td>3b</td><td>4: touch tool, regression, read me and run notes</td><td class="n">150 m</td><td class="n">2 h 30 m</td></tr>
+        <tr><td>4</td><td>4: the high rooftops, The Court of Fowls</td><td class="n">90 m, 90 m, 150 m</td><td class="n">5 h 30 m</td></tr>
+        <tr><td>5</td><td>1b: every enemy targets a list of heroes</td><td class="n">240 m</td><td class="n">4 h 00 m</td></tr>
+        <tr class="total"><td>Total</td><td>8 sessions</td><td class="n"></td><td class="n">16 h 30 m</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">Session time per row is the cut-off lengths added up. Total: 1 h 30 m + 3 h 00 m + 2 h 30 m + 5 h 30 m + 4 h 00 m = 16 h 30 m.</p>
+  <p>That's sixteen and a half hours of the most expensive kind of session, with no cost reported for any of it. Work they had committed stayed on the branch, so not all of it was lost, but each part still needed another session to finish. It also makes the records misleading: run 5's part 1b shows $3.68 for 7 h 07 m of sessions, and run 4's part 4 shows $4.04 for 8 h 07 m. On paper, the hardest parts look like the cheapest.</p>
+  <p>In run 4, the cause was the build re-running every tool in the game before calling a part done (part 3 of this series has the short version; part 5 has the rest). turkeycode now re-checks only what a part touched, and the build limit is a setting.</p>
+  <p>Ten fix sessions and seven QA sessions also ended without reporting. One of them, the last fix session in run 5, hit its 30-minute limit before it finished; QA passed on the next attempt anyway.</p>
+</section>
+
+<section>
+  <h2>Where it was wasted: fix loops</h2>
+  <p>When QA fails a part, one fix session handles every blocker, and then QA runs again from the start: a new combined session, new screenshots, a new blind review. So a failed QA costs a fix session plus a whole second round of QA.</p>
+  <p>The audit logs for run 1 and run 5 have every session, so I can count those loops exactly.</p>
+  <ul>
+    <li><strong>Run 1</strong>: QA failed parts 2 and 3 once each. Each fix and re-check cost $3.44, so $6.88 of the $19.66, or 35%. Building part 2 cost $3.61. Fixing it cost almost as much again.</li>
+    <li><strong>Run 5</strong>: QA failed parts 3, 4 and 5 (turkeycode's phases 5, 6 and 7) once each. Those loops cost $2.20, $1.25 and $0.60, so $4.05, and 3 h 27 m of session time. Two parts also had a critical finding in code review, which means a fix and another full QA round: $1.78 more. That's $5.83 of rework, 12% of the run.</li>
+  </ul>
+  <p>Not all of that is waste. The review findings were real, and so were most of the QA blockers. But a blocker found by QA costs a full second round to clear, and a blocker the build never makes costs nothing. That's the case for spending more on the build session's own checks and the spec, not less.</p>
+  <p>For runs 2 to 4 only the stage totals survive. Fix sessions there cost $3.53, $2.19 and $9.66, and in each run some fix sessions never reported (2 of 4, 4 of 6, 3 of 6), so those figures are low too.</p>
+</section>
+
+<section>
+  <h2>Where it was wasted: reruns</h2>
+  <ul>
+    <li><strong>Run 1b, the read me part.</strong> The last part of run 1b was the read me and the run notes. QA failed it three times, each time with a blocker from the visual review, and the run stopped there with QA out of attempts. Three QA rounds and two fix sessions, on documentation. None of it recorded a cost.</li>
+    <li><strong>Run 2, part 6.</strong> The run was restarted partway through the part's second QA round, and did that round again from the start.</li>
+    <li><strong>Run 3's last part.</strong> Cut off twice, then 2 hours and 11 minutes with nothing running before the restart. It took a third session of 1 h 59 m to finish.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What I've learned so far</h2>
+  <ul>
+    <li><strong>The build is the bill.</strong> Three quarters of the money is build sessions. Planning, review and polish together are under 5%.</li>
+    <li><strong>The reported cost is a floor.</strong> The sessions that run longest are the ones that get cut off, and those are the ones that report nothing.</li>
+    <li><strong>A failed QA costs a round, not a fix.</strong> The second round of QA can cost as much as the fix itself.</li>
+    <li><strong>Watch session time per part, not just cost.</strong> A part with many hours and few dollars is a part that was cut off.</li>
+    <li><strong>My time isn't in here.</strong> Writing specs, playing each build and reading the run notes are not in any log. <mark>[Chad: your own hours per run (specs, playing, checking), if you want them in.]</mark></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Next</h2>
+  <p>Next post: <a href="/blog/cutscenes-video-or-code/"><strong>cutscenes, video or code?</strong></a> The chapter videos are the one thing in TurkeyMan not made in code, and why.</p>
+  <p>Chad</p>
+</section>
+
+</main>
+
+<section class="services-cta">
+  <div class="wrap">
+    <h2>Want something built this way?</h2>
+    <p>TurkeyCode's maker takes on client builds.</p>
+    <p><a href="/contact/">Get in touch</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><a href="/blog/">Blog</a> · <a href="https://turkeyman.turkeycode.ai">Play TurkeyMan</a> · <a href="/services/">Professional services</a> · <a href="/sdd/">About SDD</a></div>
+</footer>
+</body>
+</html>
