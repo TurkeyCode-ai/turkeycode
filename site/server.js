@@ -75,6 +75,10 @@ const WRITEUP = load('how-it-was-tested/index.html');
 const SDD_PAGE = load('sdd/index.html');
 const SDD_WHITEPAPER = load('sdd/whitepaper/index.html');
 
+// The services page is outside the test in exactly the same way: no tracker,
+// no cookie, no Vary: Cookie and no event log line.
+const SERVICES_PAGE = load('services/index.html');
+
 // The blog is outside the test in the same way as the SDD pages: no tracker,
 // no cookie, no Vary: Cookie and no event log line.
 const BLOG_INDEX = load('blog/index.html');
@@ -897,6 +901,12 @@ const server = http.createServer((req, res) => {
   }
   if (pathname === '/sdd/') return serveUntracked(req, res, SDD_PAGE);
   if (pathname === '/sdd/whitepaper/') return serveUntracked(req, res, SDD_WHITEPAPER);
+
+  if (pathname === '/services') {
+    res.writeHead(301, { Location: '/services/', 'Content-Length': 0 });
+    return res.end();
+  }
+  if (pathname === '/services/') return serveUntracked(req, res, SERVICES_PAGE);
 
   if (pathname === '/blog' || Object.hasOwn(BLOG_POSTS, pathname + '/')) {
     res.writeHead(301, { Location: pathname + '/', 'Content-Length': 0 });

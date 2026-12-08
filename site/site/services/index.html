@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>AI software development services | TurkeyCode</title>
+<meta name="description" content="AI software development services. Tell us the problem and get working, merged software in days. $100/hour, agent time shown openly, and you own the code.">
+<link rel="canonical" href="https://turkeycode.ai/services/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TurkeyCode">
+<meta property="og:title" content="AI software development services | TurkeyCode">
+<meta property="og:description" content="Tell us the problem and get working, merged software in days. $100/hour, agent time shown openly, and you own the code.">
+<meta property="og:url" content="https://turkeycode.ai/services/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AI software development services | TurkeyCode">
+<meta name="twitter:description" content="Tell us the problem and get working, merged software in days. $100/hour, agent time shown openly, and you own the code.">
+<style>
+  :root {
+    --cream: #f6ecd9;
+    --paper: #fffaf0;
+    --stone: #2a221c;
+    --rust: #b4441c;
+    --gold: #d9952b;
+    --muted: #6b5d50;
+    --edge: 3px solid var(--stone);
+    --drop: 6px 6px 0 var(--rust);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--stone);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+
+  /* Top bar */
+  .top { border-bottom: var(--edge); background: var(--paper); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .top nav a { text-decoration: none; border-bottom: 3px solid transparent; }
+  .top nav a:hover, .top nav a:focus-visible { border-bottom-color: var(--rust); }
+  .top nav a[aria-current="page"] { border-bottom-color: var(--rust); }
+
+  /* Hero */
+  .hero { background: #000; color: var(--cream); padding: 44px 0 52px; }
+  .kicker {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--stone);
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+  }
+  h1 {
+    margin: 20px 0 18px;
+    font-size: clamp(30px, 7.4vw, 72px);
+    line-height: 0.98;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .lede { max-width: 36em; margin: 0 0 30px; font-size: 19px; }
+  .btn {
+    display: inline-block;
+    border: 3px solid var(--cream);
+    background: var(--paper);
+    color: var(--stone);
+    padding: 13px 22px;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    box-shadow: 4px 4px 0 var(--gold);
+  }
+  .btn.primary { background: var(--rust); color: var(--paper); }
+  .btn:hover, .btn:focus-visible { background: var(--gold); color: var(--stone); box-shadow: 4px 4px 0 var(--cream); }
+
+  /* Sections */
+  main section { border-top: var(--edge); padding: 44px 0; }
+  main section:first-child { border-top: 0; }
+  h2 {
+    margin: 0 0 24px;
+    font-size: clamp(24px, 5vw, 36px);
+    line-height: 1.05;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+  h3 { margin: 0 0 8px; font-size: 19px; font-weight: 900; text-transform: uppercase; }
+  p { margin: 0 0 14px; max-width: 40em; }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; border: var(--edge); background: var(--paper); box-shadow: var(--drop); }
+  .steps li { padding: 20px 18px 22px; border-bottom: var(--edge); }
+  .steps li:last-child { border-bottom: 0; }
+  .steps .n { font-family: var(--mono); font-size: 14px; color: var(--rust); font-weight: 700; }
+  .steps h3 { margin: 6px 0 8px; font-size: 19px; }
+  .steps p { margin: 0; font-size: 16px; }
+
+  .gate {
+    margin: 30px 0 0;
+    padding-left: 18px;
+    border-left: 8px solid var(--rust);
+    font-size: clamp(19px, 3.2vw, 24px);
+    font-weight: 800;
+    line-height: 1.25;
+    max-width: 30em;
+  }
+
+  .cards { display: grid; grid-template-columns: 1fr; gap: 22px; }
+  .card { display: flex; flex-direction: column; border: var(--edge); background: var(--paper); padding: 20px; box-shadow: var(--drop); }
+  .card .tag { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rust); }
+  .card h3 { margin: 6px 0 12px; font-size: 20px; line-height: 1.15; }
+  .card p { margin: 0 0 12px; font-size: 16px; }
+  .card p:last-child { margin-bottom: 0; }
+  .card a { font-weight: 700; text-underline-offset: 3px; }
+  .card a:hover, .card a:focus-visible { color: var(--rust); }
+
+  .price { border: var(--edge); background: var(--stone); color: var(--cream); padding: 22px 20px; max-width: 40em; box-shadow: var(--drop); }
+  .price .figure { font-family: var(--mono); font-size: clamp(32px, 7vw, 52px); font-weight: 700; color: var(--gold); }
+  .price ul { margin: 14px 0 0; padding: 0 0 0 20px; }
+  .price li { margin: 0 0 8px; }
+  .price li:last-child { margin-bottom: 0; }
+
+  blockquote {
+    margin: 0 0 14px;
+    padding: 18px 20px;
+    border: var(--edge);
+    border-left: 8px solid var(--rust);
+    background: var(--paper);
+    max-width: 40em;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  blockquote p { margin: 0; }
+  .quote-note { font-size: 15px; color: var(--muted); max-width: 40em; }
+  .proof-list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .proof-list li { border: var(--edge); background: var(--paper); padding: 16px 18px; font-size: 16px; }
+  .proof-list strong { text-transform: uppercase; }
+  .proof-list a { font-weight: 700; text-underline-offset: 3px; }
+  .proof-list a:hover, .proof-list a:focus-visible { color: var(--rust); }
+
+  .answers { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 46em; }
+  .answers div { border: var(--edge); background: var(--paper); padding: 16px 18px; }
+  .answers h3 { font-size: 17px; }
+  .answers p { margin: 0; font-size: 16px; }
+
+  .closing { text-align: left; }
+  .closing .btn { border-color: var(--stone); box-shadow: 4px 4px 0 var(--stone); }
+  .closing .btn:hover, .closing .btn:focus-visible { background: var(--stone); color: var(--cream); box-shadow: 4px 4px 0 var(--rust); }
+  .write { margin: 18px 0 0; font-size: 15px; color: var(--muted); }
+  .write a { font-weight: 700; text-underline-offset: 3px; }
+  .write a:hover, .write a:focus-visible { color: var(--rust); }
+
+  footer { border-top: var(--edge); background: var(--stone); color: var(--cream); padding: 28px 0; font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+  footer a { text-underline-offset: 3px; }
+  footer a:hover, footer a:focus-visible { color: var(--gold); }
+  footer .built { width: 100%; font-size: 14px; color: var(--gold); }
+
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  @media (min-width: 700px) {
+    body { font-size: 18px; }
+    main section { padding: 56px 0; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .steps li { border-bottom: 0; border-right: var(--edge); }
+    .steps li:last-child { border-right: 0; }
+    .cards { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 420px) {
+    .top nav a.npm { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="TurkeyCode home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#b4441c"/><circle cx="16" cy="12" r="6" fill="#f6ecd9"/><path d="M12.5 26l2-11h3l2 11z" fill="#f6ecd9"/></svg>
+      TurkeyCode
+    </a>
+    <nav>
+      <a href="/services/" aria-current="page">Services</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode#readme">Docs</a>
+      <a class="npm" href="https://www.npmjs.com/package/turkeycode">npm</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="kicker">Professional services</span>
+      <h1>Tell us the problem. Get working, merged software in days.</h1>
+      <p class="lede">One senior engineer conducts a lineup of AI agents that build, test, and deploy. You pay by the hour, you can see the agent time, and you own the code.</p>
+      <a class="btn primary" href="BOOKING_URL">Book a build call</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><span class="n">01</span><h3>You tell us the problem</h3><p>A 30-minute call. You describe what you need. No spec required.</p></li>
+        <li><span class="n">02</span><h3>We point TurkeyCode at it</h3><p>It scopes the work, plans it, and builds it in phases on its own branches.</p></li>
+        <li><span class="n">03</span><h3>You get working software</h3><p>Code your team can merge, or a deployed app, handed over to you.</p></li>
+      </ol>
+      <p class="gate">This is not a spec thrown at an AI coding tool. TurkeyCode scopes, plans, and builds in phases, and fresh agents test and review before anything merges.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Three packages</h2>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">Package 1</span>
+          <h3>Startup Build</h3>
+          <p>For founders without a dev team.</p>
+          <p>We start with a simulation-driven session: here is the problem we want to solve. You end with a deployed MVP and the code handed over.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Package 2</span>
+          <h3>Feature Run</h3>
+          <p>For teams with a backlog that keeps growing.</p>
+          <p>Features delivered as PRs your team reviews and merges. Starts with a paid pilot batch.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Package 3</span>
+          <h3>Legacy Modernization</h3>
+          <p>COBOL and older systems moved to Kotlin/Spring Boot or a modern stack.</p>
+          <p>Starts with an assessment of one module. <a href="WHITEPAPER_URL">Read the whitepaper</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Pricing</h2>
+      <div class="price">
+        <span class="figure">$100/hour</span>
+        <ul>
+          <li>Agent time shown openly. You see what the machines did and for how long.</li>
+          <li>No retainers. You pay for the hours a build takes.</li>
+          <li>Fast runs keep the total small.</li>
+          <li>Build and forget: we hand it over, you run it.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Proof</h2>
+      <blockquote><p>CLIENT_QUOTE</p></blockquote>
+      <p class="quote-note">A startup client. Their team merged the first run's code straight into their codebase.</p>
+      <ul class="proof-list">
+        <li><strong>Output, measured.</strong> On a long-running contract: 6 to 7 times the output of a full team, and 20 to 30 times a single developer, measured in ticket points.</li>
+        <li><strong>A whole game, in the open.</strong> <a href="https://turkeyman.turkeycode.ai">TurkeyMan</a> is a full browser game built with TurkeyCode, documented run by run <a href="/blog/writing-a-game-with-turkeycode/">on the blog</a>.</li>
+        <li><strong>Open source.</strong> The <a href="https://github.com/TurkeyCode-ai/turkeycode">TurkeyCode CLI</a> is MIT licensed, and the <a href="https://github.com/TurkeyCode-ai/sdd">SDD repo</a> is public too. Read the code that does the work.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Who's behind it</h2>
+      <p>Chad Cox. 44+ years programming, led engineering at several startups, Army veteran, Architect track winner at the Wichita AI Prompt Championship. Based in Wichita, works with clients anywhere.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Straight answers</h2>
+      <div class="answers">
+        <div>
+          <h3>Is AI-built code any good?</h3>
+          <p>Judge it the way you judge any code: by what merges. A startup client merged our first run straight into their codebase. Every build ships with tests, and fresh agents test and review each phase before it merges.</p>
+        </div>
+        <div>
+          <h3>Who owns the code and IP?</h3>
+          <p>You do, all of it. Client work runs on a separate machine.</p>
+        </div>
+        <div>
+          <h3>What if you disappear?</h3>
+          <p>Standard stacks, documentation, and a clean handover. You can run it without us.</p>
+        </div>
+        <div>
+          <h3>Do I need a spec?</h3>
+          <p>No. Startup Builds start from the problem.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <h2>Ready when you are</h2>
+      <a class="btn primary" href="BOOKING_URL">Book a build call</a>
+      <p class="write">Prefer to write? <a href="/contact/">Send a note</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>TurkeyCode. MIT licensed.</span>
+    <span><a href="https://github.com/TurkeyCode-ai/turkeycode">GitHub</a> &nbsp;/&nbsp; <a href="https://www.npmjs.com/package/turkeycode">npm</a> &nbsp;/&nbsp; <a href="https://github.com/TurkeyCode-ai/turkeycode/issues">Issues</a> &nbsp;/&nbsp; <a href="/services/">Professional services</a> &nbsp;/&nbsp; <a href="/blog/">Blog</a> &nbsp;/&nbsp; <a href="/sdd/">About SDD</a></span>
+    <span class="built">This page was built with TurkeyCode.</span>
+  </div>
+</footer>
+</body>
+</html>
