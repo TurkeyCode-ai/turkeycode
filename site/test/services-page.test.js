@@ -225,7 +225,8 @@ test('the spec facts and links are on the page', () => {
   assert.ok(html.includes('href="https://github.com/TurkeyCode-ai/turkeycode"'), 'CLI repo link');
   assert.ok(html.includes('href="https://github.com/TurkeyCode-ai/sdd"'), 'SDD repo link');
   assert.ok(html.includes('Chad Cox. 44+ years programming'), 'the who section facts');
-  assert.ok(html.includes('Kotlin/Spring Boot'), 'the modernization stack');
+  assert.ok(html.includes('COBOL and older systems moved to a modern stack.'), 'the modernization stack');
+  assert.ok(!html.includes('Kotlin'), 'no named target stack');
 });
 
 test('the footer carries the usual links and the built-with line', () => {
