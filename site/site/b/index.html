@@ -47,6 +47,8 @@
   .hero-in { position: relative; padding-top: 48px; padding-bottom: 56px; }
   .hero h1, .hero .lede { text-shadow: 0 2px 0 #000, 0 0 18px #000; }
   .hero h1 em { font-style: normal; color: #e2602c; }
+  .hero-services { position: absolute; top: 20px; right: 20px; z-index: 1; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cream); text-decoration: none; border-bottom: 3px solid transparent; text-shadow: 0 2px 0 #000; }
+  .hero-services:hover, .hero-services:focus-visible { border-bottom-color: var(--rust); }
   .tag {
     display: inline-block;
     background: var(--gold);
@@ -235,6 +237,7 @@
 
   <div class="hero">
     <video class="hero-bg" id="turkey" src="/b/turkey.mp4" poster="/b/turkey-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+    <a class="hero-services" href="/services/">Services</a>
     <div class="wrap hero-in">
       <span class="tag">Open source CLI &middot; MIT &middot; runs on your machine &middot; Claude Code, Codex CLI, Gemini CLI or OpenCode</span>
       <h1>Hand a whole build to Claude Code. Come back to <em>tested</em> code.</h1>
@@ -426,7 +429,7 @@
     <p>TurkeyCode &middot; MIT licensed &middot; version 4.1.0 on npm &middot; CI tests on Node 20 and 22.</p>
     <p><a href="https://github.com/TurkeyCode-ai/turkeycode">github.com/TurkeyCode-ai/turkeycode</a> &middot; <a href="https://www.npmjs.com/package/turkeycode">npmjs.com/package/turkeycode</a> &middot; <a href="https://github.com/TurkeyCode-ai">github.com/TurkeyCode-ai</a> &middot; <a href="https://turkeycode.ai">turkeycode.ai</a></p>
     <p><a href="/how-it-was-tested/">How this site was tested</a></p>
-    <p><a href="/contact/">Professional services</a></p>
+    <p><a href="/services/">Professional services</a></p>
     <p><a href="/blog/">Blog</a></p>
     <p><a href="/sdd/">About SDD</a></p>
   </div>

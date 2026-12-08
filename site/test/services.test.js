@@ -21,7 +21,7 @@ const EM_DASH = String.fromCharCode(0x2014);
 const HEADING = 'Want it built for you?';
 const SENTENCE = "TurkeyCode's maker takes on client builds.";
 const GET_IN_TOUCH = '<a href="/contact/">Get in touch</a>';
-const FOOTER_LINK = '<a href="/contact/">Professional services</a>';
+const FOOTER_LINK = '<a href="/services/">Professional services</a>';
 
 // A request with no User-Agent counts as a crawler, so every test that
 // expects browser behaviour sends one.
@@ -168,6 +168,7 @@ test('the pages differ from their pre-phase fixtures only by the block, its CSS 
         additions.FOOTER_LINK_A,
         additions.FOOTER_LINK_SDD_A,
         additions.FOOTER_LINK_BLOG_A,
+        additions.NAV_LINK_SERVICES_A,
       ]),
       fs.readFileSync(refA, 'utf8'),
       'page A minus the additions is the reference site'
@@ -180,6 +181,8 @@ test('the pages differ from their pre-phase fixtures only by the block, its CSS 
       additions.FOOTER_LINK_B,
       additions.FOOTER_LINK_SDD_B,
       additions.FOOTER_LINK_BLOG_B,
+      additions.HERO_SERVICES_CSS_B,
+      additions.HERO_SERVICES_LINK_B,
     ]),
     fs.readFileSync(path.join(__dirname, 'fixtures', 'b-before-services.html'), 'utf8'),
     'page B minus the additions is the stored fixture'
@@ -301,40 +304,137 @@ test('services works in a JSON body and is validated like other events', async (
 
 // --- The tracker ---------------------------------------------------------------
 
-test('tracker sends services for same-origin contact links only, via the existing send path', () => {
+test('tracker sends services for same-origin services and contact links only, via the existing send path', () => {
   const src = fs.readFileSync(path.join(ROOT, 'site', 't.js'), 'utf8');
   assert.ok(src.includes("send('services')"), 'services goes through send()');
   assert.ok(!src.includes('preventDefault'), 'navigation is never blocked');
 
   // Evaluate the matcher in isolation, like the outbound matcher test.
-  const m = /function isContactLink\(href\) \{([\s\S]*?)\n  \}/.exec(src);
-  assert.ok(m, 'isContactLink found in t.js');
+  const m = /function isServicesLink\(href\) \{([\s\S]*?)\n  \}/.exec(src);
+  assert.ok(m, 'isServicesLink found in t.js');
   // eslint-disable-next-line no-new-func
-  const isContact = new Function(
+  const isServices = new Function(
     'href',
     'var doc = { baseURI: "http://localhost/a/" };' + m[1]
   );
-  for (const href of ['/contact/', '/contact', 'http://localhost/contact/', '/contact/?x=1']) {
-    assert.equal(isContact(href), true, 'counted: ' + href);
+  for (const href of [
+    '/contact/',
+    '/contact',
+    'http://localhost/contact/',
+    '/contact/?x=1',
+    '/services/',
+    '/services',
+    'http://localhost/services/',
+    '/services/?x=1',
+  ]) {
+    assert.equal(isServices(href), true, 'counted: ' + href);
   }
   for (const href of [
     'https://other.example/contact/',
+    'https://other.example/services/',
     '/contact/thanks/',
     '/contacts/',
+    '/services/pricing/',
+    '/service/',
     '/',
     '#install',
     'https://github.com/TurkeyCode-ai/turkeycode',
   ]) {
-    assert.equal(isContact(href), false, 'not counted: ' + href);
+    assert.equal(isServices(href), false, 'not counted: ' + href);
   }
 
-  // The contact check runs before the outbound check and both left and
+  // The services check runs before the outbound check and both left and
   // middle clicks are handled by the one capture-phase handler pair.
   assert.ok(
     src.indexOf("send('services')") < src.indexOf("send('outbound')"),
-    'contact links are classified before outbound links'
+    'services links are classified before outbound links'
   );
   assert.ok(src.includes("addEventListener('auxclick', handle, true)"), 'middle click counted');
+});
+
+// --- The links to /services/ ---------------------------------------------------
+
+test("page A's top bar nav carries a Services link to /services/", () => {
+  const html = readSite('a/index.html');
+  const nav = /<nav>[\s\S]*?<\/nav>/.exec(html);
+  assert.ok(nav, 'page A has a top bar nav');
+  const first = nav[0].indexOf(additions.NAV_LINK_SERVICES_A.trim());
+  assert.ok(first !== -1, 'the nav carries <a href="/services/">Services</a>');
+  assert.equal(
+    nav[0].indexOf(additions.NAV_LINK_SERVICES_A.trim(), first + 1),
+    -1,
+    'exactly once in the nav'
+  );
+});
+
+test("page B's hero carries exactly one small Services link to /services/ and still no top bar", () => {
+  const html = readSite('b/index.html');
+  assert.ok(!html.includes('<header'), 'page B has no top bar');
+  assert.ok(!html.includes('<nav'), 'page B has no nav');
+  const hero = /<div class="hero">[\s\S]*?<\/div>\s*<\/div>/.exec(html);
+  assert.ok(hero, 'page B has a hero');
+  assert.ok(
+    hero[0].includes('<a class="hero-services" href="/services/">Services</a>'),
+    'the hero carries the Services link'
+  );
+  // Exactly one Services link on the whole page, same accessible name as A's:
+  const links = [...html.matchAll(/<a [^>]*>Services<\/a>/g)].map((m) => m[0]);
+  assert.equal(links.length, 1, 'exactly one Services link on page B');
+  assert.ok(links[0].includes('href="/services/"'), 'and it points at /services/');
+  // Styled like A's nav links: uppercase, bold, 15px, cream, on the hero.
+  assert.ok(html.includes(additions.HERO_SERVICES_CSS_B), 'the hero link CSS is present');
+  const css = additions.HERO_SERVICES_CSS_B;
+  for (const rule of [
+    'font-size: 15px',
+    'font-weight: 700',
+    'text-transform: uppercase',
+    'color: var(--cream)',
+    'right: 20px',
+  ]) {
+    assert.ok(css.includes(rule), 'hero link CSS has ' + rule);
+  }
+});
+
+test('every Professional services footer link on the site points at /services/, never /contact/', () => {
+  const pages = [
+    'a/index.html',
+    'b/index.html',
+    'how-it-was-tested/index.html',
+    'blog/index.html',
+    'blog/writing-a-game-with-turkeycode/index.html',
+    'blog/the-spec-is-the-product/index.html',
+    'blog/checking-a-game-you-cant-watch/index.html',
+    'blog/auditing-for-quantum-computers/index.html',
+    'sdd/index.html',
+  ];
+  for (const rel of pages) {
+    const html = readSite(rel);
+    assert.ok(
+      !html.includes('<a href="/contact/">Professional services</a>'),
+      rel + ': no Professional services link points at /contact/'
+    );
+    assert.ok(html.includes(FOOTER_LINK), rel + ': Professional services points at /services/');
+  }
+});
+
+test("every 'Get in touch' link still points at /contact/", () => {
+  const pages = [
+    'a/index.html',
+    'b/index.html',
+    'blog/index.html',
+    'blog/writing-a-game-with-turkeycode/index.html',
+    'blog/the-spec-is-the-product/index.html',
+    'blog/checking-a-game-you-cant-watch/index.html',
+    'blog/auditing-for-quantum-computers/index.html',
+    'sdd/index.html',
+  ];
+  for (const rel of pages) {
+    const html = readSite(rel);
+    for (const m of html.matchAll(/<a href="([^"]*)">Get in touch<\/a>/g)) {
+      assert.equal(m[1], '/contact/', rel + ': Get in touch points at /contact/');
+    }
+    assert.ok(html.includes('<a href="/contact/">Get in touch</a>'), rel + ' has the link');
+  }
 });
 
 // --- stats.sh -------------------------------------------------------------------
@@ -447,6 +547,8 @@ test('no em dash in the files this phase touched', () => {
     path.join('site', 'a', 'index.html'),
     path.join('site', 'b', 'index.html'),
     path.join('site', 'how-it-was-tested', 'index.html'),
+    path.join('site', 'blog', 'index.html'),
+    path.join('site', 'sdd', 'index.html'),
     path.join('site', 't.js'),
     'server.js',
     'stats.sh',

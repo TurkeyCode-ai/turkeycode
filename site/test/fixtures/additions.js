@@ -27,11 +27,22 @@ const SERVICES_BLOCK =
   '\n';
 
 const FOOTER_LINK_A =
-  ' &nbsp;/&nbsp; <a href="/contact/">Professional services</a>';
+  ' &nbsp;/&nbsp; <a href="/services/">Professional services</a>';
 const FOOTER_LINK_B =
-  '    <p><a href="/contact/">Professional services</a></p>\n';
+  '    <p><a href="/services/">Professional services</a></p>\n';
 const FOOTER_LINK_WRITEUP =
-  ' · <a href="/contact/">Professional services</a>';
+  ' · <a href="/services/">Professional services</a>';
+
+// The services-links-phase additions: the Services item in page A's top bar
+// nav, and the single small Services link at the top right of page B's hero
+// with the CSS that places and styles it.
+const NAV_LINK_SERVICES_A =
+  '      <a href="/services/">Services</a>\n';
+const HERO_SERVICES_LINK_B =
+  '    <a class="hero-services" href="/services/">Services</a>\n';
+const HERO_SERVICES_CSS_B =
+  '  .hero-services { position: absolute; top: 20px; right: 20px; z-index: 1; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cream); text-decoration: none; border-bottom: 3px solid transparent; text-shadow: 0 2px 0 #000; }\n' +
+  '  .hero-services:hover, .hero-services:focus-visible { border-bottom-color: var(--rust); }\n';
 
 // The SDD-phase additions: one About SDD footer link per page, after the
 // Professional services link, with the anchor itself identical everywhere.
@@ -76,6 +87,9 @@ module.exports = {
   FOOTER_LINK_A,
   FOOTER_LINK_B,
   FOOTER_LINK_WRITEUP,
+  NAV_LINK_SERVICES_A,
+  HERO_SERVICES_LINK_B,
+  HERO_SERVICES_CSS_B,
   FOOTER_LINK_SDD_A,
   FOOTER_LINK_SDD_B,
   FOOTER_LINK_SDD_WRITEUP,
