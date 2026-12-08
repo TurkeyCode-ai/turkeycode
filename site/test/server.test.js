@@ -342,6 +342,7 @@ test('page B contains design wording in order, allowed links only, no em dash', 
   for (const href of hrefs) {
     const ok =
       href.startsWith('#') ||
+      href === '/' ||
       href === '/how-it-was-tested/' ||
       href === '/contact/' ||
       href === '/services/' ||
@@ -384,6 +385,7 @@ test('server.js has no em dash and site/a is its source of truth plus only the s
         additions.FOOTER_LINK_SDD_A,
         additions.FOOTER_LINK_BLOG_A,
         additions.NAV_LINK_SERVICES_A,
+        additions.NAV_LINK_BLOG_A,
       ]),
       fs.readFileSync(path.join(ref, 'index.html'), 'utf8'),
       'site/a/index.html is the reference plus only the services additions'

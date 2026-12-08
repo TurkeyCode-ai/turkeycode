@@ -34,16 +34,16 @@ const FOOTER_LINK_WRITEUP =
   ' · <a href="/services/">Professional services</a>';
 
 // The services-links-phase additions: the Services item in page A's top bar
-// nav, and the single small Services link at the top right of page B's hero
-// with the CSS that places and styles it.
+// nav.
 const NAV_LINK_SERVICES_A =
   '      <a href="/services/">Services</a>\n';
-const HERO_SERVICES_LINK_B =
-  '    <a class="hero-services" href="/services/">Services</a>\n';
-const HERO_SERVICES_CSS_B =
-  '  .hero-services { position: absolute; top: 20px; right: 20px; z-index: 1; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cream); text-decoration: none; border-bottom: 3px solid transparent; text-shadow: 0 2px 0 #000; }\n' +
-  '  .hero-services:hover, .hero-services:focus-visible { border-bottom-color: var(--rust); }\n' +
-  '  @media (max-width: 760px) { .hero .hero-in { padding-top: 60px; } }\n';
+// The top-bar phase: page A's nav gains a Blog link after Services, and
+// every other page (page B and the write-up included) gains the same top
+// bar and its CSS. Page B's earlier hero Services link was replaced by it.
+const NAV_LINK_BLOG_A =
+  '      <a href="/blog/">Blog</a>\n';
+const TOP_BAR = "<header class=\"top\">\n  <div class=\"wrap\">\n    <a class=\"brand\" href=\"/\" aria-label=\"TurkeyCode home\">\n      <svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect width=\"32\" height=\"32\" fill=\"#b4441c\"/><circle cx=\"16\" cy=\"12\" r=\"6\" fill=\"#f6ecd9\"/><path d=\"M12.5 26l2-11h3l2 11z\" fill=\"#f6ecd9\"/></svg>\n      TurkeyCode\n    </a>\n    <nav>\n      <a href=\"/services/\">Services</a>\n      <a href=\"/blog/\">Blog</a>\n      <a href=\"https://github.com/TurkeyCode-ai/turkeycode#readme\">Docs</a>\n      <a class=\"npm\" href=\"https://www.npmjs.com/package/turkeycode\">npm</a>\n      <a href=\"https://github.com/TurkeyCode-ai/turkeycode\">GitHub</a>\n    </nav>\n  </div>\n</header>\n\n";
+const TOP_BAR_CSS = "  .top { border-bottom: var(--edge); background: var(--paper); color: var(--stone); }\n  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }\n  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: inherit; }\n  .brand svg { width: 30px; height: 30px; flex: none; }\n  .top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.4; }\n  .top nav a { color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }\n  .top nav a:hover, .top nav a:focus-visible, .top nav a[aria-current=\"page\"] { color: inherit; border-bottom-color: var(--rust); }\n  @media (max-width: 520px) { .top .wrap { flex-wrap: wrap; row-gap: 6px; } .top nav { flex-wrap: wrap; gap: 12px; font-size: 13px; } .top nav a.npm { display: none; } }\n";
 
 // The SDD-phase additions: one About SDD footer link per page, after the
 // Professional services link, with the anchor itself identical everywhere.
@@ -89,8 +89,9 @@ module.exports = {
   FOOTER_LINK_B,
   FOOTER_LINK_WRITEUP,
   NAV_LINK_SERVICES_A,
-  HERO_SERVICES_LINK_B,
-  HERO_SERVICES_CSS_B,
+  NAV_LINK_BLOG_A,
+  TOP_BAR,
+  TOP_BAR_CSS,
   FOOTER_LINK_SDD_A,
   FOOTER_LINK_SDD_B,
   FOOTER_LINK_SDD_WRITEUP,
