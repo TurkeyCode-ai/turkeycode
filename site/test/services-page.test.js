@@ -218,6 +218,8 @@ test('the sections appear in spec order', () => {
 test('the spec facts and links are on the page', () => {
   const html = pageOnDisk();
   assert.ok(html.includes('$100/hour'), 'the hourly rate');
+  assert.ok(html.includes('<span class="per">of agent time</span>'), 'the rate is for agent time');
+  assert.ok(html.includes('The agents run around the clock, with no breaks'), 'agents run 24/7');
   assert.ok(html.includes('6 to 7 times'), 'the team multiple');
   assert.ok(html.includes('20 to 30 times'), 'the single developer multiple');
   assert.ok(html.includes('href="https://turkeyman.turkeycode.ai"'), 'TurkeyMan link');
