@@ -107,7 +107,6 @@
   <h2>The decision</h2>
   <p>It went into the roadmap on December 2, in one line from me: "we will be adding videos before each chapter with openart." The note under it sets the terms. The videos are an exception to "no imported art or audio", for these videos only. I make them in OpenArt. The game itself stays made in code, with no new runtime dependencies.</p>
   <p>The next question was how many. The answer was fourteen ("14 is fine"), one per chapter, and the plaza doesn't need its own because the opening plays right before it. That freed a slot for the rescue.</p>
-  <p><mark>[Chad: why video for these moments instead of more code-made scenes. What you wanted them to do that you didn't think a run could build.]</mark></p>
 </section>
 
 <section>
@@ -124,7 +123,6 @@
     <img src="/blog/cutscenes-video-or-code/penny-fights-back.jpg" alt="Penny, a turkey in a cherry-red diner uniform and cream apron, grips a rolling pin in her diner; a squat olive robot lies on the tiles in front of her with its head knocked off" width="1280" height="720" loading="lazy">
     <figcaption>From the opening video: Penny knocks a robot's head off with her rolling pin. Her in-game model was built from this video.</figcaption>
   </figure>
-  <p><mark>[Chad: what you think code-made cutscenes could and could not have done here, if you considered them.]</mark></p>
 </section>
 
 <section>
@@ -140,7 +138,6 @@
 <pre>4. Low and slow (7 s). Deep in the mill, a red glow. A dial turns from LOW to HIGH by itself. The base of something squat starts to glow.
 5. Killer Crock (7 s). He steps out of the steam, lid rattling, oven mitts flexing, cord dragging behind. His indicator-lamp eyes blink on. He settles in to wait. Cut to black.</pre>
   <p>The opening's script was longer: eight shots, 45 to 60 seconds. The finished opening is 50.4 seconds. Main Street's is 37.2. The six after it are each 31 to 32 seconds.</p>
-  <p><mark>[Chad: how you actually made them in OpenArt. How many tries a clip took, how the clips were joined, how long one video took you.]</mark></p>
 </section>
 
 <section>
@@ -159,7 +156,7 @@
   <h2>When the video model drifts</h2>
   <p>Every villain is designed from the food in its name, and the scripts say so. They didn't say enough: a video model left to itself drifts toward people. Two-Meat is a carved roast, one half white meat and one half dark, and early clips didn't always keep him a roast.</p>
   <p>Those clips didn't go in the game. The scripts now have a rule: no villain is ever a person. They are food, kitchen machines or birds. If a clip gives a villain human skin, hair, hands or a human face, it is regenerated. Prompts say "white meat" and "dark meat", and always "one character".</p>
-  <p>The game's model didn't have this problem: the run built the roast the script describes. <mark>[Chad: your take on why the video model drifted toward people, and how many clips had to be regenerated.]</mark></p>
+  <p>The game's model didn't have this problem: the run built the roast the script describes.</p>
 </section>
 
 <section>
@@ -192,7 +189,7 @@
   <h2>Phones</h2>
   <p>Touch controls came in run 3b, and the opening video came along with little change. A tap already skipped it. The run made the hint say "Tap to skip" instead of "Any key to skip", and under touch it became a larger pill clear of the screen's safe area.</p>
   <p>The touch tool checks it on an emulated iPhone 13 held sideways: tap the title, the video covers the screen and plays, a tap skips it, the opening card shows and wave 1 starts. Phones get the same 720p file as desktop, scaled to fit.</p>
-  <p><mark>[Chad: anything you noticed playing the videos on your own phone or iPad: load time, data use, sound.]</mark></p>
+  <p>Nobody has watched them on a real phone yet. Load time, data use and sound on a phone are still open.</p>
   <p>The online co-op spec already has a line for them: when a video plays on the host, it plays for every guest, and the game holds until the host's video ends or the host skips it.</p>
 </section>
 

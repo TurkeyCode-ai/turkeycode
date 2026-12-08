@@ -91,7 +91,7 @@
   <div class="wrap">
     <span class="tag">Building TurkeyMan · Part 4</span>
     <h1>Brine was too easy</h1>
-    <p class="lede">I played the first boss after run 1, and standing still and mashing beat him. This is what changed: his numbers, and two scripted fights every boss since has had to pass. One plays properly and must win. One mashes and must lose.</p>
+    <p class="lede">After run 1, a Claude Code session played the first boss, and standing still and mashing beat him. This is what changed: his numbers, and two scripted fights every boss since has had to pass. One plays properly and must win. One mashes and must lose.</p>
     <p class="meta">By Chad · December 2026</p>
   </div>
 </header>
@@ -100,7 +100,7 @@
 
 <section>
   <p>Brine is TurkeyMan's first boss: a three-metre brining barrel with a pot-lid helmet and a giant ladle. turkeycode built him in run 1, with 400 health, a charge, a splash, a ground pound and a phase change at half health. His tool passed all six of its checks.</p>
-  <p>Then I played him. Standing still and pressing punch and kick won. <mark>[Chad: one or two lines on the playthrough itself: how long it took, how much health you had left, what made you notice]</mark></p>
+  <p>Then a Claude Code session played him in a real browser. Standing still and pressing punch and kick won. I haven't played the whole game myself yet; so far every playthrough has been a turkeycode or Claude Code session.</p>
   <p>The run did what it was told. The spec never said how hard he should be, so nothing checked it.</p>
   <figure>
     <img src="/blog/brine-was-too-easy/brine-wind-up.jpg" alt="Brine, a brining barrel with a pot-lid helmet and a ladle, stands across the wet plaza from TurkeyMan at night; the boss bar at the top reads Brine, the muscle" width="1100" height="760" loading="lazy">
@@ -131,7 +131,7 @@ Splash damage                 14       16
 Pound damage                  18       21</pre>
   <p>The tests changed too: they now follow <code>BRINE.hp</code> instead of fixed numbers, so the next retune doesn't mean rewriting them.</p>
   <p>Run 2's two Main Street bosses had the same problem. That night they got the same treatment: Barley Quinn, a giant meat tenderizer, went from 200 health to 300 and stays open for 1.1 s after a swing instead of 1.5. The Yolker, a cracked egg in a clown ruff, went from 450 to 520 and recovers in 0.9 s instead of 1.0. The commit title: "harder, so mashing no longer wins".</p>
-  <p><mark>[Chad: how you tuned these. By hand in a session after playing, or by asking for "harder" and checking? Did you play them again afterwards?]</mark></p>
+  <p>None of this tuning was done by hand. The same Claude Code sessions changed the numbers and played the fights again to check, and each commit says what changed.</p>
 </section>
 
 <section>
@@ -158,7 +158,7 @@ results.mashKnockedOut = mash.knocked &amp;&amp; end.boss &amp;&amp; end.boss.hp
     <li><strong>Ra's al Ghoulash, first rise.</strong> His splash went from 16 to 24 and his stamp now hits anyone close. Mash: knocked out in 47 s, him on 96 of 350.</li>
     <li><strong>His last rise, with Penny free.</strong> Her staggers broke his attacks, so a player who never moved took little, and the mash run won in 48 s. Now her blow does 3 and he comes straight back after a stagger. Mash: knocked out in 59 s.</li>
   </ul>
-  <p>I wouldn't have thought of that last one. Adding a helper made the fight easier for exactly the player I'm trying to stop.</p>
+  <p>That last one is the kind I'd never have thought to check. Adding a helper made the fight easier for exactly the player the check exists to stop.</p>
 </section>
 
 <section>

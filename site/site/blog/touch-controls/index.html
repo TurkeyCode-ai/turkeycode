@@ -91,7 +91,7 @@
   <div class="wrap">
     <span class="tag">Building TurkeyMan · Part 8</span>
     <h1>Touch controls</h1>
-    <p class="lede">TurkeyMan was a keyboard game. Run 3b made it playable on a phone held sideways, and checked it with scripted touches in an emulated iPhone. This is what that caught, and what only a real phone in a real hand can tell me.</p>
+    <p class="lede">TurkeyMan was a keyboard game. Run 3b made it playable on a phone held sideways, and checked it with scripted touches in an emulated iPhone. This is what that caught, and what only a real phone in a real hand can tell.</p>
     <p class="meta">By Chad · December 2026</p>
   </div>
 </header>
@@ -182,7 +182,7 @@
 
 <section>
   <h2>Full screen, that night</h2>
-  <p>Just before midnight, after the run, one more change went in. <mark>[Chad: was the full-screen change a turkeycode run or a session you drove yourself, and what prompted it?]</mark></p>
+  <p>Just before midnight, after the run, one more change went in, made in a Claude Code session rather than a turkeycode run.</p>
   <p>On Android and tablets, the tap that starts or resumes play now asks for full screen and locks the screen sideways. Leaving full screen mid-game pauses. iPhone Safari doesn't let a page go full screen, so on an iPhone the title card says how to add TurkeyMan to the home screen, which opens it full screen. The home-screen icon is drawn on a canvas, like everything else in the game.</p>
   <p><code>tools/fullscreen.cjs</code> checks it with real taps: an emulated Pixel 7 goes full screen on the start tap, an iPhone with the full-screen API taken away shows the home-screen note and still starts, a desktop click doesn't go full screen, and the manifest and icon load. 9 of 9 passed. Two things it can't do. A page can't make the swipe that leaves full screen, so the tool leaves it in code. And as the tool's own header says, "Headless Chromium cannot show what a real phone's browser does with its bars; check that on a phone."</p>
 </section>
@@ -197,7 +197,7 @@
     <li><strong>Most of the bosses.</strong> Only The Pilgrim was fought by touch, and only with the clock held.</li>
   </ul>
   <p>The unit tests cover the touch rules (100 % of the lines in <code>src/rules/touch.js</code>), not the touch layer itself. That part is covered only by the tools.</p>
-  <p><mark>[Chad: which phone and tablet you played it on, and how it felt: the stick, the fan's reach, the three-finger glide, The Pilgrim by thumb]</mark></p>
+  <p>I haven't played it on a real phone or tablet yet. Every touch in this post was sent by a script.</p>
 </section>
 
 <section>
@@ -207,7 +207,7 @@
     <li><strong>Send real touches.</strong> Same rule as real key presses: a test that calls the game's functions can pass with the buttons broken.</li>
     <li><strong>Watch the clock.</strong> A slow test rig makes a reaction fight look impossible. Holding the clock fixed that, but it also means the win isn't proof a thumb can do it.</li>
     <li><strong>Say no to portrait.</strong> One sentence in the spec saved a whole second layout.</li>
-    <li><strong>An emulator isn't a phone.</strong> It can show that every control works. It can't tell me whether it's any good in my hand.</li>
+    <li><strong>An emulator isn't a phone.</strong> It can show that every control works. It can't say whether it's any good in a real hand.</li>
   </ul>
 </section>
 

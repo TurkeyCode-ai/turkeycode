@@ -112,7 +112,7 @@
   <p>Every turkeycode session ends with the agent CLI reporting how long it ran, how many tokens it used and what it cost. turkeycode writes one record per session to the run's audit log, and at the end of a run it adds them up into a table: by stage and by part. This post is those tables, for every TurkeyMan run so far.</p>
   <p>Three things to know before the numbers.</p>
   <ul>
-    <li><strong>The cost is the CLI's figure.</strong> Every dollar amount here is what the claude CLI reported at the end of a session. turkeycode only adds them up. It is not an invoice. <mark>[Chad: say what you actually paid for these runs (subscription or API), if you want to; the records only have the CLI's figure.]</mark></li>
+    <li><strong>The cost is the CLI's figure.</strong> Every dollar amount here is what the claude CLI reported at the end of a session. turkeycode only adds them up. It is not an invoice.</li>
     <li><strong>A session that is cut off reports nothing.</strong> If a session hits its time limit, the CLI never prints its total, so there is no cost for it, and its tokens are only counted up to where it stopped. Every total below leaves those sessions out, so every total is low.</li>
     <li><strong>Session time is not clock time.</strong> It adds up every session, and QA runs two sessions side by side, so session time can come out longer than the run itself. I give both.</li>
   </ul>
@@ -139,7 +139,7 @@
     </table>
   </div>
   <p class="table-note">"none" means the logs have no record of it. Clock time is from the run log's first line to its last. The total row is my sum of the rows above it: $19.66 + $58.04 + $56.20 + $20.81 + $84.78 + $48.80 = $288.29.</p>
-  <p>Run 1's main log has no cost table, which is why part 1 of this series said its cost wasn't recorded. Its audit log turned up since, but it covers only the first three parts: the run log just stops as part 4 begins. <mark>[Chad: why run 1 stopped as part 4 started (its log just ends), if you remember.]</mark> Run 1b redid parts 4 and 5 later that day, and nothing from it recorded a cost.</p>
+  <p>Run 1's main log has no cost table, which is why part 1 of this series said its cost wasn't recorded. Its audit log turned up since, but it covers only the first three parts: the run log just stops as part 4 begins. Run 1b redid parts 4 and 5 later that day, and nothing from it recorded a cost.</p>
   <p>Run 3's clock time is longer than its session time because it sat stopped for 2 hours and 11 minutes, after its last part was cut off twice, until the run was restarted. Run 4 at $84.78 is the most expensive, and it was the biggest run: eight parts, four bosses and the ending.</p>
   <p>Twenty-five sessions in runs 2 to 5 never reported a cost. Eight of them were build sessions that ran into their time limit. More on those below.</p>
 </section>
@@ -228,7 +228,7 @@
     <li><strong>The reported cost is a floor.</strong> The sessions that run longest are the ones that get cut off, and those are the ones that report nothing.</li>
     <li><strong>A failed QA costs a round, not a fix.</strong> The second round of QA can cost as much as the fix itself.</li>
     <li><strong>Watch session time per part, not just cost.</strong> A part with many hours and few dollars is a part that was cut off.</li>
-    <li><strong>My time isn't in here.</strong> Writing specs, playing each build and reading the run notes are not in any log. <mark>[Chad: your own hours per run (specs, playing, checking), if you want them in.]</mark></li>
+    <li><strong>My time isn't in here.</strong> Writing specs and reading the run notes are not in any log.</li>
   </ul>
 </section>
 
