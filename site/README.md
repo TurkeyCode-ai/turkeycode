@@ -2,8 +2,8 @@
 
 A zero-dependency Node.js server that serves two variants of the turkeycode.ai
 landing page, splits first-time visitors 50/50 with a single cookie, and counts
-views, Copy-button clicks, outbound link follows and contact link follows in a
-plain text log. No analytics service, no database, no client storage.
+views, Copy-button clicks, outbound link follows and services link follows (a
+link to `/services/` or `/contact/`) in a plain text log. No analytics service, no database, no client storage.
 
 ## Routes
 
@@ -18,6 +18,7 @@ plain text log. No analytics service, no database, no client storage.
 | `/contact/` | The contact form, served to everyone the same (no cookie set, no view counted) |
 | `POST /contact` | The form handler: validate, save, try to email, redirect to the thanks page |
 | `/contact/thanks/` | The confirmation page |
+| `/services/` | The professional services page, served to everyone the same (no cookie, no tracker, no event log line); the bare form `/services` redirects 301 to it |
 | `/sdd/` | The Simulation Driven Development page, served to everyone the same |
 | `/sdd/whitepaper/` | The SDD white paper |
 | `/sdd/turkeyman.mp4` | The Turkeyman video (video/mp4, HTTP Range supported) |
@@ -135,9 +136,11 @@ For example:
   (`#copy` on page A, the `data-copy` buttons on page B).
 - `outbound` is sent by the tracker when a counted outbound link is followed
   (left or middle click).
-- `services` is sent by the tracker when a same-origin link to `/contact/` is
-  followed (left or middle click) on page A or page B: the 'Get in touch'
-  link in the services block or the 'Professional services' footer link.
+- `services` is sent by the tracker when a same-origin link to `/services`,
+  `/services/`, `/contact` or `/contact/` is followed (left or middle click)
+  on page A or page B: the Services link in A's top bar nav or at the top
+  right of B's hero, the 'Get in touch' link in the services block or the
+  'Professional services' footer link. No other path matches.
 
 The fourth field records how the page was reached: `split` for a page served
 at `/` (the A/B split), `direct` for a page served at `/a/` or `/b/`, and
@@ -174,15 +177,24 @@ use up the visitor's first action, so a later `copy` or `outbound` is still
 logged as that visitor's first. A `services` event also never counts as the
 visitor having acted in `stats.sh`.
 
-### The services block and the contact links
+### The services page and the services links
+
+`/services/` is the professional services page. It is served to everyone the
+same, outside the split test and untracked: no `tc_ab` cookie is read or set,
+the page carries no tracker, and serving it writes no event log line, so
+`stats.sh` output does not change however often it is visited. The bare form
+`/services` redirects 301 to `/services/`.
 
 Pages A and B carry the same block directly above the footer: the heading
 'Want it built for you?', the sentence 'TurkeyCode's maker takes on client
-builds.' and a 'Get in touch' link to `/contact/`. The footers of page A,
-page B and the write-up each carry one 'Professional services' link to
-`/contact/`. Following either link on page A or page B sends the `services`
-event; the write-up stays tracker-free and cookie-free, so its link sends
-nothing.
+builds.' and a 'Get in touch' link to `/contact/`. Page A's top bar nav
+carries a Services link to `/services/`; page B has no top bar, so it carries
+one small Services text link at the top right of its hero instead, styled
+like A's nav links. The 'Professional services' footer links on page A,
+page B, the write-up, the blog index, every blog post and the SDD page point
+at `/services/`. Following any of these links on page A or page B sends the
+`services` event; the other pages stay tracker-free and cookie-free, so their
+links send nothing.
 
 ### Crawlers
 
