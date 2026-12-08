@@ -153,8 +153,8 @@ test('no script tag and no em dash anywhere on the page', () => {
 
 test('the placeholders stay as exact literal strings', () => {
   const html = pageOnDisk();
-  assert.equal(count(html, 'href="BOOKING_URL"'), 2, 'BOOKING_URL is an href exactly twice');
-  assert.equal(count(html, 'BOOKING_URL'), 2, 'BOOKING_URL appears only as those two hrefs');
+  assert.equal(count(html, 'href="/services/book"'), 2, 'both Book a build call buttons go through /services/book');
+  assert.equal(count(html, 'BOOKING_URL'), 0, 'the booking link lives in the server env, not the page');
   assert.equal(count(html, 'WHITEPAPER_URL'), 1, 'WHITEPAPER_URL appears once');
   assert.equal(count(html, 'CLIENT_QUOTE'), 1, 'CLIENT_QUOTE appears once');
   const quote = /<blockquote>[\s\S]*?CLIENT_QUOTE[\s\S]*?<\/blockquote>/.test(html);

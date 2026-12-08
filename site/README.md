@@ -101,7 +101,14 @@ line to `$BLOG_LOG_FILE` (default: `blog.log` next to `$LOG_FILE`):
 The source comes from `?src=` on links we post (`li`, `x`, `hn`, `gh`, `rd`,
 `email`), else from the Referer's host, matched against a fixed list. Every
 field is one of our own values: no IP, user agent, cookie, URL or query text is
-written. The blog pages still set no cookie and run no script. Report:
+written. The blog pages still set no cookie and run no script.
+
+The services page logs to the same file: a `/services/` view is the slug
+`services`, and a "Book a build call" click is the slug `book`. Both buttons
+link to `/services/book`, which logs the click and redirects (302) to
+`$BOOKING_URL` when that is an https URL, else to `/contact/`. Set
+`BOOKING_URL` in the deploy env file; no page change is needed to change it.
+Report:
 
 ```
 sh blog-stats.sh [--daily] [logfile]

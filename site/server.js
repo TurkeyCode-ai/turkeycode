@@ -246,6 +246,16 @@ function logBlogView(slug, source) {
     .catch(() => {});
 }
 
+// Where "Book a build call" sends people: $BOOKING_URL when it is a valid
+// https URL, else the contact form.
+function bookingTarget() {
+  try {
+    const u = new URL(process.env.BOOKING_URL || '');
+    if (u.protocol === 'https:') return u.href;
+  } catch { /* not set or not a URL */ }
+  return '/contact/';
+}
+
 // --- Cookie handling --------------------------------------------------------
 // The single tc_ab cookie holds exactly one of: a, b (assigned, page script
 // not yet seen to run), a0, b0 (the page script ran in a browser, no copy or
@@ -906,7 +916,18 @@ const server = http.createServer((req, res) => {
     res.writeHead(301, { Location: '/services/', 'Content-Length': 0 });
     return res.end();
   }
-  if (pathname === '/services/') return serveUntracked(req, res, SERVICES_PAGE);
+  if (pathname === '/services/') {
+    if (req.method === 'GET' && !crawler) logBlogView('services', blogSource(req, parsed.searchParams));
+    return serveUntracked(req, res, SERVICES_PAGE);
+  }
+  // "Book a build call" goes through here so a click can be counted with no
+  // script on the page. The target is $BOOKING_URL, read at request time;
+  // until it is set to an https URL the button falls back to the contact form.
+  if (pathname === '/services/book') {
+    if (req.method === 'GET' && !crawler) logBlogView('book', blogSource(req, parsed.searchParams));
+    res.writeHead(302, { Location: bookingTarget(), 'Content-Length': 0, 'Cache-Control': 'no-store' });
+    return res.end();
+  }
 
   if (pathname === '/blog' || Object.hasOwn(BLOG_POSTS, pathname + '/')) {
     res.writeHead(301, { Location: pathname + '/', 'Content-Length': 0 });

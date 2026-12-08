@@ -7,7 +7,8 @@
 #
 # The log path is the first non-flag argument, else $BLOG_LOG_FILE, else
 # /data/blog.log. Line format: <ISO-8601 UTC timestamp> <post slug> <source>.
-# Only views by people are logged (no crawlers, no HEAD requests).
+# Only views by people are logged (no crawlers, no HEAD requests). The slug
+# 'services' is a /services/ view and 'book' a Book a build call click.
 daily=0; file=
 for a in "$@"; do
   case "$a" in --daily) daily=1 ;; *) [ -z "$file" ] && file="$a" ;; esac
@@ -23,3 +24,7 @@ awk 'NF==3 { print $2 }' "$file" | sort | uniq -c | sort -rn | awk '{ printf "  
 echo
 echo "Views per post and source:"
 awk 'NF==3 { print $2, $3 }' "$file" | sort | uniq -c | sort -k2,2 -k1,1rn | awk '{ printf "  %6d  %-40s %s\n", $1, $2, $3 }'
+echo
+echo "Services page ('services' = page views, 'book' = Book a build call clicks):"
+awk 'NF==3 && $2=="services" { v++ } NF==3 && $2=="book" { b++ }
+  END { printf "  views=%d  book clicks=%d  rate=%s\n", v, b, (v ? sprintf("%.1f%%", 100*b/v) : "n/a") }' "$file"
