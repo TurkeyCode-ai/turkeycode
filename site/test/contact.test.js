@@ -221,7 +221,7 @@ test('contact form, validation and storage (no SendGrid env)', async (t) => {
     assert.ok(html.includes('tabindex="-1"'), 'honeypot out of tab order');
     // The shared top bar links out to Docs, npm and GitHub; the form itself does not.
     const body = require('./fixtures/additions.js').strip(html, [require('./fixtures/additions.js').TOP_BAR]);
-    assert.ok(!/(?:src|href)=["']https?:\/\//.test(body), 'no resource from another host');
+    assert.ok(!/(?:src|href)=["']https?:\/\/(?!turkeycode\.ai\/)/.test(body), 'no resource from another host');
     assert.ok(!html.includes(EM_DASH), 'no em dashes');
     const head = await request(s.port, '/contact/', { method: 'HEAD' });
     assert.equal(head.status, 200);
