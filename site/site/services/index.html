@@ -138,18 +138,20 @@
   .price li { margin: 0 0 8px; }
   .price li:last-child { margin-bottom: 0; }
 
+  figure.quote { margin: 0; max-width: 40em; }
   blockquote {
-    margin: 0 0 14px;
+    margin: 0;
     padding: 18px 20px;
     border: var(--edge);
     border-left: 8px solid var(--rust);
     background: var(--paper);
     max-width: 40em;
-    font-size: 18px;
-    font-weight: 700;
+    font-size: 17px;
   }
-  blockquote p { margin: 0; }
-  .quote-note { font-size: 15px; color: var(--muted); max-width: 40em; }
+  blockquote p { margin: 0 0 12px; }
+  blockquote p:last-child { margin-bottom: 0; }
+  blockquote .pull { font-weight: 700; }
+  figure.quote figcaption { margin: 12px 0 0; font-family: var(--mono); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
   .proof-list { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 16px; }
   .proof-list li { border: var(--edge); background: var(--paper); padding: 16px 18px; font-size: 16px; }
   .proof-list strong { text-transform: uppercase; }
@@ -274,9 +276,16 @@
   <section>
     <div class="wrap">
       <h2>Proof</h2>
-      <blockquote><p>CLIENT_QUOTE</p></blockquote>
-      <p class="quote-note">A startup client. Their team merged the first run's code straight into their codebase.</p>
+      <figure class="quote">
+        <blockquote>
+          <p>Chad Cox has made a major impact on how quickly we’re building Milton. He combines the experience and judgment of a senior engineer with a deep understanding of how to use AI and modern development tools to accelerate a product roadmap. He quickly understood our platform, identified where he could contribute, and started delivering value almost immediately.</p>
+          <p>His AI agent workflow delivers quality code, and he’s helped us ship major features we couldn’t have delivered on the same timeline without him. He knows how to work within an existing product, build on what’s already there, and move things forward without breaking what’s working.</p>
+          <p class="pull">A lot of people can vibe code, including me. What’s much rarer is someone who can bring that speed to an established platform with the engineering discipline and judgment that come from years of building real products. Chad delivers at that level. I highly recommend him to anyone looking to increase product velocity while maintaining a high standard of quality.</p>
+        </blockquote>
+        <figcaption>Miguel Johns, Founder &amp; CEO, Milton</figcaption>
+      </figure>
       <ul class="proof-list">
+        <li><strong>Merged, not rewritten.</strong> A startup client's team merged the first run's code straight into their codebase.</li>
         <li><strong>Output, measured.</strong> On a long-running contract: 6 to 7 times the output of a full team, and 20 to 30 times a single developer, measured in ticket points.</li>
         <li><strong>A whole game, in the open.</strong> <a href="https://turkeyman.turkeycode.ai">TurkeyMan</a> is a full browser game built with TurkeyCode, documented run by run <a href="/blog/writing-a-game-with-turkeycode/">on the blog</a>.</li>
         <li><strong>Open source.</strong> The <a href="https://github.com/TurkeyCode-ai/turkeycode">TurkeyCode CLI</a> is MIT licensed, and the <a href="https://github.com/TurkeyCode-ai/sdd">SDD repo</a> is public too. Read the code that does the work.</li>

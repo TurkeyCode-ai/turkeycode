@@ -151,14 +151,14 @@ test('no script tag and no em dash anywhere on the page', () => {
   assert.ok(!html.includes(EM_DASH), 'no em dash');
 });
 
-test('the placeholders stay as exact literal strings', () => {
+test('the booking links, the client quote and the whitepaper placeholder', () => {
   const html = pageOnDisk();
   assert.equal(count(html, 'href="/services/book"'), 2, 'both Book a build call buttons go through /services/book');
   assert.equal(count(html, 'BOOKING_URL'), 0, 'the booking link lives in the server env, not the page');
   assert.equal(count(html, 'WHITEPAPER_URL'), 1, 'WHITEPAPER_URL appears once');
-  assert.equal(count(html, 'CLIENT_QUOTE'), 1, 'CLIENT_QUOTE appears once');
-  const quote = /<blockquote>[\s\S]*?CLIENT_QUOTE[\s\S]*?<\/blockquote>/.test(html);
-  assert.ok(quote, 'CLIENT_QUOTE sits in a blockquote');
+  assert.equal(count(html, 'CLIENT_QUOTE'), 0, 'the client quote is filled in');
+  assert.ok(/<blockquote>[\s\S]*?A lot of people can vibe code, including me\.[\s\S]*?<\/blockquote>/.test(html), 'the quote sits in a blockquote');
+  assert.ok(html.includes('<figcaption>Miguel Johns, Founder &amp; CEO, Milton</figcaption>'), 'the quote is attributed');
 });
 
 test('both Book a build call CTAs carry the exact wording', () => {
