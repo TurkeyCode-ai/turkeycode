@@ -268,6 +268,17 @@ function logBlogView(slug, source) {
     .catch(() => {});
 }
 
+// The game, and the milestone names it may report to /play/event.
+const GAME_URL = 'https://turkeyman.turkeycode.ai/';
+const GAME_EVENT = /^(load|start|ending|clear-[a-z]{2,16})$/;
+// At most 600 game event lines a minute in all, so a script can't flood the log.
+let gameEventWindow = 0, gameEventCount = 0;
+function gameEventAllowed() {
+  const minute = Math.floor(Date.now() / 60000);
+  if (minute !== gameEventWindow) { gameEventWindow = minute; gameEventCount = 0; }
+  return ++gameEventCount <= 600;
+}
+
 // Where "Book a build call" sends people: $BOOKING_URL when it is a valid
 // https URL, else the contact form.
 function bookingTarget() {
@@ -889,6 +900,23 @@ const server = http.createServer((req, res) => {
     return serveContactHtml(req, res, CONTACT_THANKS, 200);
   }
 
+  // Before the global GET/HEAD check, like POST /contact. The game reports a few anonymous milestones here with navigator.sendBeacon:
+  // POST /play/event?e=<name>. Only names matching GAME_EVENT are logged, as
+  // 'game-<name>' with source 'game'; no cookie, no address, no body is read.
+  if (pathname === '/play/event') {
+    const cors = { 'Access-Control-Allow-Origin': GAME_URL.replace(/\/$/, ''), 'Cache-Control': 'no-store' };
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Max-Age': '86400' });
+      return res.end();
+    }
+    if (req.method !== 'POST') { res.writeHead(405, { Allow: 'POST, OPTIONS', 'Content-Length': 0 }); return res.end(); }
+    req.resume();
+    const ev = parsed.searchParams.get('e') || '';
+    if (GAME_EVENT.test(ev) && !isCrawler(req) && gameEventAllowed()) logBlogView('game-' + ev, 'game');
+    res.writeHead(204, cors);
+    return res.end();
+  }
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return methodNotAllowed(req, res, 'GET, HEAD');
   }
@@ -945,6 +973,14 @@ const server = http.createServer((req, res) => {
   // "Book a build call" goes through here so a click can be counted with no
   // script on the page. The target is $BOOKING_URL, read at request time;
   // until it is set to an https URL the button falls back to the contact form.
+  // "Play TurkeyMan" links go through /play, which counts the click (post
+  // slug 'play') and forwards to the game. Nothing about the visitor is kept.
+  if (pathname === '/play' || pathname === '/play/') {
+    if (req.method === 'GET' && !crawler) logBlogView('play', blogSource(req, parsed.searchParams));
+    res.writeHead(302, { Location: GAME_URL, 'Content-Length': 0, 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+
   if (pathname === '/services/book') {
     if (req.method === 'GET' && !crawler) logBlogView('book', blogSource(req, parsed.searchParams));
     res.writeHead(302, { Location: bookingTarget(), 'Content-Length': 0, 'Cache-Control': 'no-store' });
