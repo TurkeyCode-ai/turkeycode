@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Brine was too easy | TurkeyCode</title>
+<meta name="description" content="Brine, TurkeyMan's first boss, went down to button mashing. Part 4 of Building TurkeyMan: the retuned numbers, and the fair and mash checks every boss since has had to pass.">
+<link rel="canonical" href="https://turkeycode.ai/blog/brine-was-too-easy/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TurkeyCode">
+<meta property="og:title" content="Brine was too easy">
+<meta property="og:description" content="Brine, TurkeyMan's first boss, went down to button mashing. Part 4 of Building TurkeyMan: the retuned numbers, and the fair and mash checks every boss since has had to pass.">
+<meta property="og:url" content="https://turkeycode.ai/blog/brine-was-too-easy/">
+<meta property="og:image" content="https://turkeycode.ai/blog/brine-was-too-easy/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Brine was too easy, Building TurkeyMan part 4, on the turkeycode blog">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Brine was too easy">
+<meta name="twitter:description" content="Brine, TurkeyMan's first boss, went down to button mashing. Part 4 of Building TurkeyMan: the retuned numbers, and the fair and mash checks every boss since has had to pass.">
+<meta name="twitter:image" content="https://turkeycode.ai/blog/brine-was-too-easy/og.png">
+<style>
+  :root {
+    --cream: #f6ecd9; --paper: #fffaf0; --stone: #2a221c; --rust: #b4441c; --gold: #d9952b; --muted: #6b5d50;
+    --edge: 3px solid var(--stone); --drop: 6px 6px 0 var(--rust);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cream); color: var(--stone); font-family: var(--sans); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:hover, a:focus-visible { color: var(--rust); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .hero { background: #000; color: var(--cream); padding: 44px 0 52px; }
+  .tag { display: inline-block; background: var(--gold); color: var(--stone); font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 12px; }
+  h1 { font-size: clamp(34px, 7vw, 64px); line-height: 0.98; text-transform: uppercase; letter-spacing: -0.02em; margin: 20px 0 20px; font-weight: 900; }
+  .lede { font-size: 20px; max-width: 34em; margin: 0; }
+  .meta { font-family: var(--mono); font-size: 14px; margin: 18px 0 0; color: var(--gold); }
+  main { padding: 40px 0 72px; }
+  section { margin-top: 52px; }
+  section:first-child { margin-top: 0; }
+  h2 { font-size: clamp(24px, 4.4vw, 34px); line-height: 1.1; text-transform: uppercase; letter-spacing: -0.01em; margin: 0 0 16px; padding-top: 14px; border-top: var(--edge); font-weight: 900; }
+  p, ul { margin: 0 0 14px; max-width: 38em; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  figure { margin: 8px 0 28px; max-width: 760px; }
+  figure img { display: block; width: 100%; height: auto; border: var(--edge); box-shadow: var(--drop); background: #000; }
+  figure.square { max-width: 460px; }
+  figcaption { font-family: var(--mono); font-size: 14px; color: var(--muted); margin-top: 14px; }
+  .services-cta { border-top: var(--edge); background: var(--paper); padding: 26px 0; }
+  .services-cta h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: 0.04em; border: 0; padding: 0; }
+  .services-cta p { margin: 0; font-size: 16px; max-width: 640px; }
+  .services-cta p + p { margin-top: 10px; }
+  .services-cta a { font-weight: 700; }
+  footer { border-top: var(--edge); padding: 22px 0 40px; font-family: var(--mono); font-size: 14px; }
+  pre { font-family: var(--mono); font-size: 14px; line-height: 1.5; background: var(--paper); border: var(--edge); padding: 14px 16px; margin: 4px 0 20px; max-width: 760px; overflow-x: auto; white-space: pre-wrap; }
+  code { font-family: var(--mono); font-size: 0.88em; }
+  @media (max-width: 520px) { body { font-size: 17px; } .lede { font-size: 18px; } }
+  .top { border-bottom: var(--edge); background: var(--paper); color: var(--stone); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: inherit; }
+  .brand svg { width: 30px; height: 30px; flex: none; }
+  .top nav { display: flex; gap: 18px; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.4; }
+  .top nav a { color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+  .top nav a:hover, .top nav a:focus-visible, .top nav a[aria-current="page"] { color: inherit; border-bottom-color: var(--rust); }
+  @media (max-width: 520px) { .top .wrap { flex-wrap: wrap; row-gap: 6px; } .top nav { flex-wrap: wrap; gap: 12px; font-size: 13px; } .top nav a.npm { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="TurkeyCode home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#b4441c"/><circle cx="16" cy="12" r="6" fill="#f6ecd9"/><path d="M12.5 26l2-11h3l2 11z" fill="#f6ecd9"/></svg>
+      TurkeyCode
+    </a>
+    <nav>
+      <a href="/services/">Services</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode#readme">Docs</a>
+      <a class="npm" href="https://www.npmjs.com/package/turkeycode">npm</a>
+      <a href="https://github.com/TurkeyCode-ai/turkeycode">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">Building TurkeyMan · Part 4</span>
+    <h1>Brine was too easy</h1>
+    <p class="lede">After run 1, a Claude Code session played the first boss, and standing still and mashing beat him. This is what changed: his numbers, and two scripted fights every boss since has had to pass. One plays properly and must win. One mashes and must lose.</p>
+    <p class="meta">By Chad · December 2026</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <p>Brine is TurkeyMan's first boss: a three-metre brining barrel with a pot-lid helmet and a giant ladle. turkeycode built him in run 1, with 400 health, a charge, a splash, a ground pound and a phase change at half health. His tool passed all six of its checks.</p>
+  <p>Then a Claude Code session played him in a real browser. Standing still and pressing punch and kick won. I haven't played the whole game myself yet; so far every playthrough has been a turkeycode or Claude Code session.</p>
+  <p>The run did what it was told. The spec never said how hard he should be, so nothing checked it.</p>
+  <figure>
+    <img src="/blog/brine-was-too-easy/brine-wind-up.jpg" alt="Brine, a brining barrel with a pot-lid helmet and a ladle, stands across the wet plaza from TurkeyMan at night; the boss bar at the top reads Brine, the muscle" width="1100" height="760" loading="lazy">
+    <figcaption>Brine winding up a charge on the plaza, captured by his boss tool.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>I asked for slow</h2>
+  <p>Run 1's spec described him like this:</p>
+  <pre>About 3 metres tall. He must read as a brining barrel with a pot-lid helmet and a giant ladle
+from any angle, and look heavy: slow wind-ups, the ground shakes when he lands.</pre>
+  <p>That's what I got: wind-ups of 1.1 to 1.3 seconds, then 1.3 more to recover after each attack. Every attack had a tell and a way out. Mashing still won.</p>
+</section>
+
+<section>
+  <h2>The retune</h2>
+  <p>Brine was built in the early hours of 1 December. Eleven hours later he was harder. Here's what the commit changed:</p>
+  <pre>                            before   after
+Health                        400      560
+Charge wind-up                1.3 s    1.1 s
+Splash wind-up                1.1 s    0.9 s
+Pound wind-up                 1.2 s    1.0 s
+Recovery after an attack      1.3 s    0.95 s
+Recovery after the reseal     0.85 s   0.6 s
+Charge damage                 22       25
+Splash damage                 14       16
+Pound damage                  18       21</pre>
+  <p>The tests changed too: they now follow <code>BRINE.hp</code> instead of fixed numbers, so the next retune doesn't mean rewriting them.</p>
+  <p>Run 2's two Main Street bosses had the same problem. That night they got the same treatment: Barley Quinn, a giant meat tenderizer, went from 200 health to 300 and stays open for 1.1 s after a swing instead of 1.5. The Yolker, a cracked egg in a clown ruff, went from 450 to 520 and recovers in 0.9 s instead of 1.0. The commit title: "harder, so mashing no longer wins".</p>
+  <p>None of this tuning was done by hand. The same Claude Code sessions changed the numbers and played the fights again to check, and each commit says what changed.</p>
+</section>
+
+<section>
+  <h2>Writing it down</h2>
+  <p>As part 2 covered, run 3's spec turned "too easy" into two checks: a fair run that uses the fight's mechanic and must win without a knock-out, and a mash run that must lose. The mash run is short enough to show. This is its loop in The Pilgrim's tool, trimmed, with my comments:</p>
+  <pre>while ((await gnow(page)) - t0 &lt; 300000) {   // 300 s of game time
+  s = await sense();
+  if (s.phase === 'down') { mash.knocked = true; break; }
+  const b = s.f.boss; if (!b || b.dead || b.hp &lt;= 0) break;
+  await faceBoss();                             // the camera on him, as a mouse would
+  if (await press(k % 2 ? 'KeyK' : 'KeyJ', mash.presses)) k++;   // punch, kick, punch, kick
+  await page.waitForTimeout(30);
+}
+results.mashKnockedOut = mash.knocked &amp;&amp; end.boss &amp;&amp; end.boss.hp &gt; 0;</pre>
+  <p>It never moves. It passes only if TurkeyMan is knocked out with the boss still standing.</p>
+</section>
+
+<section>
+  <h2>Mash won first</h2>
+  <p>The check didn't make bosses come out right. It made the run find out before I did. Four times in runs 3 and 4, the first numbers let the mash run win:</p>
+  <ul>
+    <li><strong>The Pilgrim.</strong> It took 29 pellet hits and still scrapped him: regeneration covered the gaps between shots. Pellets went from 6 damage to 9, shots from every 3.2 to 4.4 s to every 2.6 to 3.6 s. The next mash run was knocked out at 40 s, him on 351.5 of 500.</li>
+    <li><strong>Two-Meat.</strong> With no guard, the mash run won in 56 s. Now blows glance off while he walks, snaps and comes in to slam. Mash: knocked out in 109 s, him on 252 of 550.</li>
+    <li><strong>Ra's al Ghoulash, first rise.</strong> His splash went from 16 to 24 and his stamp now hits anyone close. Mash: knocked out in 47 s, him on 96 of 350.</li>
+    <li><strong>His last rise, with Penny free.</strong> Her staggers broke his attacks, so a player who never moved took little, and the mash run won in 48 s. Now her blow does 3 and he comes straight back after a stagger. Mash: knocked out in 59 s.</li>
+  </ul>
+  <p>That last one is the kind I'd never have thought to check. Adding a helper made the fight easier for exactly the player the check exists to stop.</p>
+</section>
+
+<section>
+  <h2>Fair lost first</h2>
+  <p>The other direction happened too, which is why there are two checks.</p>
+  <p>The Mad Platter's first fair run lost, sending back 1 platter in 14 kicks: the kick went the way TurkeyMan faced, which after dodging a shadow was away from the platter. Now a platter close by pulls the kick round to it. That helped the mash run too, so on the table he throws pairs from both sides. A kick sends one back; the other lands unless TurkeyMan moves.</p>
+  <p>Ra's al Ghoulash's open window was cut to 1.25 s, and the fair run dodged everything and did 264 damage in 9 minutes. It's 1.7 s now, and mashing still loses.</p>
+  <p>Each check alone is easy to pass. Make a boss brutal and mash loses; make him soft and fair wins. Passing both means landing in between.</p>
+</section>
+
+<section>
+  <h2>Caught by the fair run</h2>
+  <p>Poison Gravy came out far too easy, and the fair run is what showed it. It won in 26 s and she never poured once: every hit put her back to reeling, and her timers only ran while she walked. Now her timers always run, and a reel is followed by 1.6 s where hits land but don't stop her. The fair run took 88 s after that, down to 27 health.</p>
+</section>
+
+<section>
+  <h2>With two heroes</h2>
+  <p>Run 5 added up to four heroes (built, not live yet), and a boss gets 60% more health for each hero after the first. So the spec added: two fair heroes win, and two mashing heroes are both knocked out first. The second hero is a fake gamepad copying the first one's keys.</p>
+  <figure>
+    <img src="/blog/brine-was-too-easy/two-mashers-down.jpg" alt="Two TurkeyMen lie knocked out in a pool of gravy at the gravy works, both marked down in the corner; Knocked out, Poison Gravy is coming back; her health bar is still full" width="1100" height="760" loading="lazy">
+    <figcaption>The two-hero mash run at the gravy works: both down, Poison Gravy's bar still full.</figcaption>
+  </figure>
+  <p>The Mad Platter failed it: two mashers outlasted him, because he threw as often for two heroes as for one. Now he throws as often for each. The same spec fixed the clock problem from the last post: fight limits count game seconds, the <code>gnow(page)</code> in the loop above.</p>
+</section>
+
+<section>
+  <h2>What isn't covered</h2>
+  <ul>
+    <li><strong>Brine himself.</strong> The standard was for new bosses. None of the first five has a mash run in its tool, and Killer Crock and Mr. Deep Freeze were never retuned.</li>
+    <li><strong>Drift.</strong> In run 3's final sweep the mash run got The Pilgrim down to 120 of 500 before losing. The notes: "Not retuned in this part; worth watching."</li>
+    <li><strong>Other kinds of lazy.</strong> Mashing while circling, or spamming the turkarang, isn't tested.</li>
+    <li><strong>A person.</strong> In the run notes' words, "the fair and mash runs only show that the mechanic wins and mashing loses".</li>
+  </ul>
+</section>
+
+<section>
+  <h2>What I've learned so far</h2>
+  <ul>
+    <li><strong>"Look heavy" is not a difficulty.</strong> I described a feel, got it, and it was too easy.</li>
+    <li><strong>Check both edges.</strong> Must-lose alone drifts to unbeatable. Must-win alone drifts to soft.</li>
+    <li><strong>Every new mechanic moves the line.</strong> A better kick, a helper, a second hero: each changed who could win.</li>
+    <li><strong>Playing finds the first problem.</strong> The scripts only check what I've learned to ask for.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Next</h2>
+  <p>Next post: <a href="/blog/when-the-build-tool-hits-its-own-limits/"><strong>when the build tool hits its own limits</strong></a>.</p>
+  <p>Chad</p>
+</section>
+
+</main>
+
+<section class="services-cta">
+  <div class="wrap">
+    <h2>Want something built this way?</h2>
+    <p>TurkeyCode's maker takes on client builds.</p>
+    <p><a href="/contact/">Get in touch</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap"><a href="/blog/">Blog</a> · <a href="https://turkeyman.turkeycode.ai">Play TurkeyMan</a> · <a href="/services/">Professional services</a> · <a href="/sdd/">About SDD</a></div>
+</footer>
+</body>
+</html>

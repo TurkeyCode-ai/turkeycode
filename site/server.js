@@ -88,6 +88,12 @@ const BLOG_POSTS = {
   '/blog/auditing-for-quantum-computers/': load('blog/auditing-for-quantum-computers/index.html'),
   '/blog/the-spec-is-the-product/': load('blog/the-spec-is-the-product/index.html'),
   '/blog/checking-a-game-you-cant-watch/': load('blog/checking-a-game-you-cant-watch/index.html'),
+  '/blog/brine-was-too-easy/': load('blog/brine-was-too-easy/index.html'),
+  '/blog/when-the-build-tool-hits-its-own-limits/': load('blog/when-the-build-tool-hits-its-own-limits/index.html'),
+  '/blog/what-it-cost/': load('blog/what-it-cost/index.html'),
+  '/blog/cutscenes-video-or-code/': load('blog/cutscenes-video-or-code/index.html'),
+  '/blog/touch-controls/': load('blog/touch-controls/index.html'),
+  '/blog/the-endgame/': load('blog/the-endgame/index.html'),
 };
 
 // The contact pages are served the same to every visitor: no cookie is ever
@@ -125,6 +131,13 @@ for (const name of ['two-meat-views.jpg', 'mash-knocked.jpg', 'griddler-warning.
   ASSETS['/' + rel] = { body: load(rel), type: 'image/jpeg' };
 }
 ASSETS['/blog/checking-a-game-you-cant-watch/og.png'] = { body: load('blog/checking-a-game-you-cant-watch/og.png'), type: 'image/png' };
+// Building TurkeyMan parts 4 to 10: each post's card and its JPEG figures.
+for (const slug of ['brine-was-too-easy', 'when-the-build-tool-hits-its-own-limits', 'what-it-cost', 'cutscenes-video-or-code', 'touch-controls', 'the-endgame']) {
+  ASSETS['/blog/' + slug + '/og.png'] = { body: load('blog/' + slug + '/og.png'), type: 'image/png' };
+  for (const name of fs.readdirSync(path.join(SITE_DIR, 'blog', slug))) {
+    if (name.endsWith('.jpg')) ASSETS['/blog/' + slug + '/' + name] = { body: load('blog/' + slug + '/' + name), type: 'image/jpeg' };
+  }
+}
 // Link-preview cards for the other shareable pages.
 ASSETS['/og.png'] = { body: load('og.png'), type: 'image/png' };
 ASSETS['/services/og.png'] = { body: load('services/og.png'), type: 'image/png' };

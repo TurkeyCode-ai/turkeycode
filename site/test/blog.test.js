@@ -352,3 +352,50 @@ test('every shareable page has a large link-preview card that is served as a 120
     assert.equal(res.body.readUInt32BE(20), 630, img + ' height');
   }
 });
+
+const SERIES = [
+  'writing-a-game-with-turkeycode', 'the-spec-is-the-product', 'checking-a-game-you-cant-watch',
+  'brine-was-too-easy', 'when-the-build-tool-hits-its-own-limits', 'what-it-cost',
+  'cutscenes-video-or-code', 'touch-controls', 'the-endgame',
+];
+
+test('Building TurkeyMan parts 4 to 9: listed, served untracked, with a card and working images', async () => {
+  const index = (await request('/blog/')).body.toString('utf8');
+  for (const [i, slug] of SERIES.entries()) {
+    if (i < 3) continue;
+    assert.ok(index.includes('<a href="/blog/' + slug + '/">'), 'index lists ' + slug);
+    assert.ok(index.includes('Building TurkeyMan · Part ' + (i + 1) + ' ·'), 'index labels part ' + (i + 1));
+    const res = await request('/blog/' + slug + '/');
+    assert.equal(res.status, 200, slug);
+    assert.equal(res.headers['set-cookie'], undefined, slug + ' sets no cookie');
+    const html = res.body.toString('utf8');
+    assert.ok(!html.includes('/t.js'), slug + ' has no tracker');
+    assert.ok(html.includes('Building TurkeyMan · Part ' + (i + 1)), slug + ' tag');
+    assert.ok(html.includes('<link rel="canonical" href="https://turkeycode.ai/blog/' + slug + '/">'), slug + ' canonical');
+    assert.ok(html.includes('<meta property="og:image" content="https://turkeycode.ai/blog/' + slug + '/og.png">'), slug + ' og:image');
+    assert.ok(!html.includes('—'), slug + ' has no em dash');
+    const card = await request('/blog/' + slug + '/og.png');
+    assert.equal(card.status, 200, slug + ' card');
+    assert.equal(card.body.readUInt32BE(16), 1200);
+    assert.equal(card.body.readUInt32BE(20), 630);
+    for (const m of html.matchAll(/<img src="(\/blog\/[^"]+\.jpg)"/g)) {
+      const img = await request(m[1]);
+      assert.equal(img.status, 200, m[1]);
+      assert.equal(img.headers['content-type'], 'image/jpeg', m[1]);
+    }
+  }
+});
+
+test('each part links to the next one, in order', () => {
+  for (let i = 0; i < SERIES.length - 1; i++) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'blog', SERIES[i], 'index.html'), 'utf8');
+    assert.ok(html.includes('Next post: <a href="/blog/' + SERIES[i + 1] + '/">'), SERIES[i] + ' links to ' + SERIES[i + 1]);
+  }
+});
+
+test('no blog post still carries a question for Chad', () => {
+  for (const slug of SERIES) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'site', 'blog', slug, 'index.html'), 'utf8');
+    assert.ok(!html.includes('[Chad:'), slug + ' still has a [Chad: ...] marker to answer before it can ship');
+  }
+});
