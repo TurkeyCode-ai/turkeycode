@@ -264,7 +264,8 @@ test('no em dash in the files this phase touched', () => {
 
 test('the brief\'s additions: subhead, conductor line, price comparison, offshore answer, MVP keywords', () => {
   const html = pageOnDisk();
-  assert.ok(html.includes('<p class="sub">US-based senior engineering at mid-level offshore pricing.</p>'));
+  assert.ok(html.includes('<p class="sub">US-based senior engineering for less than offshore.*</p>'));
+  assert.ok(html.includes('<p class="footnote">*Per feature shipped. At 20 times a senior US developer\'s output, it\'s not even close.</p>'));
   assert.ok(html.includes('A senior engineer conducts the agents at every step'));
   for (const t of ['Roughly $40 to $90/hour', '$165 to $275/hour', '$100/hour of agent time</h3>']) assert.ok(html.includes(t), t);
   assert.ok(html.includes('Fast runs keep the total small. We build it, hand it over, and you run it.'));
