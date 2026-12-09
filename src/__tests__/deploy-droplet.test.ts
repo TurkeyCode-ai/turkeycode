@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs
 import { join } from 'path';
 import { tmpdir } from 'os';
 
-import { detectProject } from '../deploy/detect';
+import { detectProject, isStaticSiteWithPackageJson } from '../deploy/detect';
 import { APP_TAG, DigitalOcean, dropletName, stackTag, type FetchLike } from '../deploy/digitalocean';
 import {
   appVolumeName,
@@ -315,6 +315,36 @@ describe('deploy/droplet', () => {
     const site = detectProject(dir);
     expect(site.runtime).toBe('static');
     expect(resolveAppPort(site, dir)).toBe(80);
+  });
+
+  it('deploys an index.html with a tooling-only package.json as a static site', () => {
+    // The shape of a browser game: tests in Node, a Python dev server, a front-end library.
+    const game = {
+      name: 'game', main: 'src/main.js', type: 'module',
+      scripts: { test: 'node --test "src/**/*.test.js"', start: 'python3 -m http.server ${PORT:-5180} --bind 127.0.0.1' },
+      dependencies: { three: '^0.187.0' },
+    };
+    const site = project(game, { 'index.html': '<h1>hi</h1>' });
+    expect(site.runtime).toBe('static');
+    expect(resolveAppPort(site, dir)).toBe(80);
+    expect(isStaticSiteWithPackageJson(dir)).toBe(true);
+
+    // No start script at all, or one that runs a static file server, is static too.
+    expect(project({ name: 'x', scripts: { test: 'vitest' } }, { 'index.html': '' }).runtime).toBe('static');
+    expect(project({ name: 'x', scripts: { start: 'serve .' } }, { 'index.html': '' }).runtime).toBe('static');
+  });
+
+  it('keeps a package.json that runs a Node server on Node, index.html or not', () => {
+    const html = { 'index.html': '<h1>hi</h1>' };
+    expect(project({ name: 'x', scripts: { start: 'node server.js' } }, html).runtime).toBe('node');
+    expect(project({ name: 'x', scripts: { start: 'NODE_ENV=production node server.js' } }, html).runtime).toBe('node');
+    expect(project({ name: 'x', scripts: { start: 'npm run serve' } }, html).runtime).toBe('node');
+    expect(project({ name: 'x', scripts: { build: 'vite build' }, devDependencies: { vite: '^5' } }, html).runtime).toBe('node');
+    expect(project({ name: 'x', scripts: { build: 'tsc' } }, html).runtime).toBe('node');
+    expect(project({ name: 'x', dependencies: { express: '^4' } }, html).runtime).toBe('node');
+    // Without an index.html a package.json is always Node, as before.
+    rmSync(join(dir, 'index.html'));
+    expect(project({ name: 'x', scripts: { start: 'python3 -m http.server' } }).runtime).toBe('node');
   });
 
   it('gives an app with a database a bigger droplet than one without', () => {
