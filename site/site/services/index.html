@@ -7,16 +7,16 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>AI software development services | TurkeyCode</title>
-<meta name="description" content="AI software development services. Tell us the problem and get working, merged software in days. $100 per hour of agent time, shown openly, and you own the code.">
+<meta name="description" content="AI software development services and AI MVP development. Tell us the problem and get working, merged software in days. $100 per hour of agent time, and you own the code.">
 <link rel="canonical" href="https://turkeycode.ai/services/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TurkeyCode">
 <meta property="og:title" content="AI software development services | TurkeyCode">
-<meta property="og:description" content="Tell us the problem and get working, merged software in days. $100 per hour of agent time, shown openly, and you own the code.">
+<meta property="og:description" content="AI software development and AI MVP development: tell us the problem and get working, merged software in days. $100 per hour of agent time, shown openly, and you own the code.">
 <meta property="og:url" content="https://turkeycode.ai/services/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI software development services | TurkeyCode">
-<meta name="twitter:description" content="Tell us the problem and get working, merged software in days. $100 per hour of agent time, shown openly, and you own the code.">
+<meta name="twitter:description" content="AI software development and AI MVP development: tell us the problem and get working, merged software in days. $100 per hour of agent time, shown openly, and you own the code.">
 <meta property="og:image" content="https://turkeycode.ai/services/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -141,6 +141,14 @@
   .price .figure { font-family: var(--mono); font-size: clamp(32px, 7vw, 52px); font-weight: 700; color: var(--gold); }
   .price .per { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--cream); white-space: nowrap; }
   .price ul { margin: 14px 0 0; padding: 0 0 0 20px; }
+  .hero .sub { max-width: 36em; margin: 4px 0 14px; font-size: 21px; font-weight: 700; color: var(--gold); }
+  .compare-h { margin: 34px 0 14px; font-size: 20px; }
+  .compare .card h3 { font-family: var(--mono); font-size: 20px; }
+  .compare .card.ours { background: var(--stone); color: var(--cream); }
+  .compare .card.ours .tag { color: var(--gold); }
+  .compare .card.ours h3 { color: var(--gold); }
+  .compare-close { margin: 22px 0 0; font-weight: 700; max-width: 40em; }
+  .mid-cta { margin: 28px 0 0; }
   .price li { margin: 0 0 8px; }
   .price li:last-child { margin-bottom: 0; }
 
@@ -222,6 +230,7 @@
     <div class="wrap">
       <span class="kicker">Professional services</span>
       <h1>Tell us the problem. Get working, merged software in days.</h1>
+      <p class="sub">US-based senior engineering at mid-level offshore pricing.</p>
       <p class="lede">One senior engineer conducts a lineup of AI agents that build, test, and deploy. You pay by the hour, you can see the agent time, and you own the code.</p>
       <a class="btn primary" href="/services/book">Book a build call</a>
     </div>
@@ -235,7 +244,7 @@
         <li><span class="n">02</span><h3>We point TurkeyCode at it</h3><p>It scopes the work, plans it, and builds it in phases on its own branches. The agents run around the clock, with no breaks, so a build keeps moving overnight and lands in days.</p></li>
         <li><span class="n">03</span><h3>You get working software</h3><p>Code your team can merge, or a deployed app, handed over to you.</p></li>
       </ol>
-      <p class="gate">This is not a spec thrown at an AI coding tool. TurkeyCode scopes, plans, and builds in phases, and fresh agents test and review before anything merges.</p>
+      <p class="gate">This is not a spec thrown at an AI coding tool. A senior engineer conducts the agents at every step: TurkeyCode scopes, plans, and builds in phases, and fresh agents test and review before anything merges.</p>
     </div>
   </section>
 
@@ -275,10 +284,27 @@
           <li>Agent time shown openly. You see what the agents did and for how long.</li>
           <li>An accurate estimate before we start, so you know the total up front.</li>
           <li>No retainers.</li>
-          <li>Fast runs keep the total small.</li>
-          <li>Build and forget: we hand it over, you run it.</li>
         </ul>
       </div>
+      <h3 class="compare-h">How it compares</h3>
+      <div class="cards compare">
+        <div class="card">
+          <span class="tag">Offshore senior developer</span>
+          <h3>Roughly $40 to $90/hour</h3>
+          <p>Plus time-zone lag and management overhead.</p>
+        </div>
+        <div class="card">
+          <span class="tag">US agency, mid-level</span>
+          <h3>$165 to $275/hour</h3>
+          <p>Mid-level engineers at agency rates.</p>
+        </div>
+        <div class="card ours">
+          <span class="tag">TurkeyCode</span>
+          <h3>$100/hour of agent time</h3>
+          <p>A senior US engineer conducting the agents, at many times one developer's output.</p>
+        </div>
+      </div>
+      <p class="compare-close">Fast runs keep the total small. We build it, hand it over, and you run it.</p>
     </div>
   </section>
 
@@ -299,6 +325,7 @@
         <li><strong>A whole game, in the open.</strong> <a href="/play/">TurkeyMan</a> is a full browser game built with TurkeyCode, documented run by run <a href="/blog/writing-a-game-with-turkeycode/">on the blog</a>.</li>
         <li><strong>Open source.</strong> The <a href="https://github.com/TurkeyCode-ai/turkeycode">TurkeyCode CLI</a> is MIT licensed, and the <a href="https://github.com/TurkeyCode-ai/sdd">SDD repo</a> is public too. Read the code that does the work.</li>
       </ul>
+      <p class="mid-cta"><a class="btn primary" href="/services/book">Book a build call</a></p>
     </div>
   </section>
 
@@ -323,7 +350,7 @@
         </div>
         <div>
           <h3>Who owns the code and IP?</h3>
-          <p>You do, all of it. Client work runs on a separate machine.</p>
+          <p>You do, all of it. Client work runs on separate, dedicated hardware.</p>
         </div>
         <div>
           <h3>What if you disappear?</h3>
@@ -332,6 +359,10 @@
         <div>
           <h3>Do I need a spec?</h3>
           <p>No. Startup Builds start from the problem.</p>
+        </div>
+        <div>
+          <h3>How is this cheaper than offshore?</h3>
+          <p>You pay for far fewer hours: agents work around the clock, conducted by a senior engineer, with no time-zone lag or rework cycles.</p>
         </div>
       </div>
     </div>

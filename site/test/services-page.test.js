@@ -153,7 +153,7 @@ test('no script tag and no em dash anywhere on the page', () => {
 
 test('the booking links and the client quote; no placeholders left', () => {
   const html = pageOnDisk();
-  assert.equal(count(html, 'href="/services/book"'), 2, 'both Book a build call buttons go through /services/book');
+  assert.equal(count(html, 'href="/services/book"'), 3, 'all three Book a build call buttons (hero, after proof, closing) go through /services/book');
   assert.equal(count(html, 'BOOKING_URL'), 0, 'the booking link lives in the server env, not the page');
   for (const p of ['WHITEPAPER_URL', 'CLIENT_QUOTE', 'BOOKING_URL']) assert.equal(count(html, p), 0, p + ' is gone');
   assert.equal(count(html, 'CLIENT_QUOTE'), 0, 'the client quote is filled in');
@@ -163,7 +163,7 @@ test('the booking links and the client quote; no placeholders left', () => {
 
 test('both Book a build call CTAs carry the exact wording', () => {
   const html = pageOnDisk();
-  assert.equal(count(html, '>Book a build call</a>'), 2, 'the CTA wording appears twice');
+  assert.equal(count(html, '>Book a build call</a>'), 3, 'the CTA wording appears in the hero, after proof and at the end');
 });
 
 test('head: title, favicon links, canonical, Open Graph and Twitter tags', () => {
@@ -260,4 +260,17 @@ test('no em dash in the files this phase touched', () => {
     const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
     assert.ok(!text.includes(EM_DASH), 'U+2014 em dash found in ' + f);
   }
+});
+
+test('the brief\'s additions: subhead, conductor line, price comparison, offshore answer, MVP keywords', () => {
+  const html = pageOnDisk();
+  assert.ok(html.includes('<p class="sub">US-based senior engineering at mid-level offshore pricing.</p>'));
+  assert.ok(html.includes('A senior engineer conducts the agents at every step'));
+  for (const t of ['Roughly $40 to $90/hour', '$165 to $275/hour', '$100/hour of agent time</h3>']) assert.ok(html.includes(t), t);
+  assert.ok(html.includes('Fast runs keep the total small. We build it, hand it over, and you run it.'));
+  assert.ok(html.includes('How is this cheaper than offshore?'));
+  assert.ok(html.includes('separate, dedicated hardware'));
+  assert.match(html, /<meta name="description" content="[^"]*AI MVP development/);
+  const proof = html.indexOf('<h2>Proof</h2>'), who = html.indexOf("Who's behind it");
+  assert.ok(html.slice(proof, who).includes('href="/services/book"'), 'a booking button right after proof');
 });
