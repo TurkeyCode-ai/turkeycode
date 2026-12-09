@@ -61,8 +61,9 @@ function detectRuntime(cwd: string): Runtime {
   // Dockerfile takes priority — developer knows best
   if (existsSync(join(cwd, 'Dockerfile'))) return 'docker';
 
-  // Detect by project files
-  if (existsSync(join(cwd, 'package.json'))) return 'node';
+  // Detect by project files. A package.json next to a root index.html that runs no
+  // Node server (only tests, a dev server or front-end libraries) is still a static site.
+  if (existsSync(join(cwd, 'package.json'))) return isStaticSiteWithPackageJson(cwd) ? 'static' : 'node';
   if (existsSync(join(cwd, 'go.mod'))) return 'go';
   if (existsSync(join(cwd, 'Cargo.toml'))) return 'rust';
   if (existsSync(join(cwd, 'Gemfile'))) return 'ruby';
@@ -74,6 +75,27 @@ function detectRuntime(cwd: string): Runtime {
 }
 
 // ==================== Node.js Detection ====================
+
+// A start script that runs a Node server (or a Node tool that starts one).
+const NODE_START = /^\s*(?:[A-Z_][A-Z0-9_]*=\S*\s+)*(?:node|npm|npx|pnpm|yarn|tsx|ts-node|nodemon|bun|deno|pm2|next|nuxt|remix|vite|astro)\b/;
+
+/**
+ * True when the folder has an index.html at its root and a package.json that does not
+ * describe a Node server: no build script (a build means index.html is a source file), no
+ * server or framework dependency, and no start script that runs Node. Such a package.json
+ * only carries tooling, e.g. a browser game with `node --test` and a Python dev server, and
+ * deploying it as Node starts a container with nothing listening.
+ */
+export function isStaticSiteWithPackageJson(cwd: string): boolean {
+  if (!existsSync(join(cwd, 'index.html')) || !existsSync(join(cwd, 'package.json'))) return false;
+  let pkg: { scripts?: Record<string, string>; dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+  try { pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf-8')); } catch { return false; }
+  const scripts = pkg.scripts || {};
+  if (scripts['build']) return false;
+  if (detectNodeStack({ ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) }) !== 'node') return false;
+  const start = scripts['start'];
+  return !(start && NODE_START.test(start));
+}
 
 function detectNodeStack(deps: Record<string, string>): Stack {
   if (deps['next']) return 'nextjs';

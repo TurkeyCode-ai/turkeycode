@@ -821,6 +821,10 @@ program
       const detection = detectProject(cwd);
       console.log(`  App:    ${options.name ?? detection.name}`);
       console.log(`  Stack:  ${detection.stack}`);
+      if (detection.runtime === 'static' && existsSync(join(cwd, 'package.json'))) {
+        console.log('  Note:   package.json found, but it runs no Node server (no build script, no server');
+        console.log('          framework, no start script that runs Node), so this deploys as a static site.');
+      }
       console.log('');
 
       // 3. Droplet, upload, build, start
