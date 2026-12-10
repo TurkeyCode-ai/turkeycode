@@ -27,7 +27,7 @@ for (const line of lines) {
   if (!r || typeof r !== "object") continue;
   const f = (v) => (v === undefined || v === null || v === "" ? "-" : String(v));
   shown++;
-  console.log("enquiry " + shown);
+  console.log("enquiry " + shown + (r.spam ? " (spam)" : ""));
   console.log("  time:       " + f(r.time));
   console.log("  name:       " + f(r.name));
   console.log("  email:      " + f(r.email));

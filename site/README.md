@@ -384,6 +384,9 @@ docker exec turkeycode-site sh /app/contact.sh
 
 - A visually hidden honeypot field people never see: if it is filled, the
   request is answered like a success and nothing is saved, emailed or logged.
+- A second hidden field (`details`), and a check for the sender's name repeated
+  in Timeline, catch bots that skip the first. The sender is thanked and the
+  message is saved with `"spam": true`, but it is not emailed or counted.
 - In-memory rate limits over a sliding 10 minute window: at most 3 accepted
   submissions per remote address and at most 20 overall. Over the limit the
   visitor gets a 429 page asking them to try again later and nothing is

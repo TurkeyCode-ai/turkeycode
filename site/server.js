@@ -758,6 +758,15 @@ function handleContactPost(req, res) {
     const addr = req.socket.remoteAddress || '-';
     if (!rateLimitAllows(addr)) return serveContactHtml(req, res, CONTACT_BUSY, 429);
     rateLimitRecord(addr);
+    // Spam that leaves the 'website' honeypot alone: anything in the second
+    // hidden field, or the sender's name pasted into Timeline too. Kept and
+    // marked, so a mistake can be recovered, but never emailed or counted.
+    if (field('details') || values.timeline === values.name) {
+      saveEnquiry({ time: new Date().toISOString(), ...values, emailSent: false, spam: true })
+        .catch(() => {})
+        .then(() => redirectThanks(res));
+      return;
+    }
     // The page attribution is read from the cookie but the cookie is never
     // set or advanced here, and nothing from the form reaches the log.
     const state = cookieState(req);
