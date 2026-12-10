@@ -347,6 +347,33 @@ test('contact form, validation and storage (no SendGrid env)', async (t) => {
     assert.equal(contactLines(s.contactFile).length, 0);
   });
 
+  for (const [what, extra] of [
+    ['second hidden field filled', { details: 'x' }],
+    ['name repeated as the timeline', { timeline: VALID.name }],
+  ]) {
+    await t.test('spam, ' + what + ': thanked, saved as spam, not emailed or counted', async () => {
+      const sg = await startSendgrid();
+      const x = await startServer({
+        SENDGRID_API_KEY: 'k', CONTACT_TO: 'to@example.com', CONTACT_FROM: 'from@example.com',
+        SENDGRID_API_URL: sg.url,
+      });
+      try {
+        const res = await postContact(x.port, { ...VALID, ...extra });
+        assert.equal(res.status, 303);
+        assert.equal(res.headers.location, '/contact/thanks/');
+        const saved = JSON.parse(fs.readFileSync(x.contactFile, 'utf8').trim());
+        assert.equal(saved.spam, true);
+        assert.equal(saved.emailSent, false);
+        assert.equal(sg.received.length, 0);
+        const log = fs.existsSync(x.logFile) ? fs.readFileSync(x.logFile, 'utf8') : '';
+        assert.ok(!log.includes('enquiry'));
+      } finally {
+        x.stop();
+        sg.close();
+      }
+    });
+  }
+
   await t.test('honeypot filled: thanked, nothing saved or logged', async () => {
     const res = await postContact(s.port, { ...VALID, website: 'http://spam.example' });
     assert.equal(res.status, 303);
