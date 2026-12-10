@@ -193,6 +193,10 @@ test('the top bar marks Services as the current page', () => {
   assert.equal(count(markup, 'aria-current'), 1, 'aria-current appears once in the markup');
 });
 
+test('no unfilled placeholder ships', () => {
+  assert.deepEqual(pageOnDisk().match(/\[(\$[A-Z]|[A-Z][A-Z ]*)\]/g) || [], []);
+});
+
 test('the sections appear in spec order', () => {
   const html = pageOnDisk();
   const marks = [
@@ -203,6 +207,7 @@ test('the sections appear in spec order', () => {
     '<h2>Proof</h2>',
     "<h2>Who's behind it</h2>",
     '<h2>Straight answers</h2>',
+    '<h2>What you get at handover</h2>',
     '<h2>Ready when you are</h2>',
     '<footer>',
   ];
@@ -265,7 +270,7 @@ test('no em dash in the files this phase touched', () => {
 test('the brief\'s additions: subhead, conductor line, price comparison, offshore answer, MVP keywords', () => {
   const html = pageOnDisk();
   assert.ok(html.includes('<p class="sub">US-based senior engineering for less than offshore.*</p>'));
-  assert.ok(html.includes('<p class="footnote">*Per feature shipped. At 20 times a senior US developer\'s output, it\'s not even close.</p>'));
+  assert.ok(html.includes('*Per feature shipped. At <a href="#proof">20 to 30 times a single developer\'s output</a>, it\'s not even close.'));
   assert.ok(html.includes('A senior engineer conducts the agents at every step'));
   for (const t of ['Roughly $40 to $90/hour', '$165 to $275/hour', '$100/hour of agent time</h3>']) assert.ok(html.includes(t), t);
   assert.ok(html.includes('Fast runs keep the total small. We build it, hand it over, and you run it.'));

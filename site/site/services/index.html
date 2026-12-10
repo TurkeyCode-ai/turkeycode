@@ -143,12 +143,14 @@
   .price ul { margin: 14px 0 0; padding: 0 0 0 20px; }
   .hero .sub { max-width: 36em; margin: 4px 0 14px; font-size: 21px; font-weight: 700; color: var(--gold); }
   .hero .footnote { margin: 16px 0 0; max-width: 40em; font-size: 14px; opacity: .85; }
+  .hero .footnote a { color: inherit; }
   .compare-h { margin: 34px 0 14px; font-size: 20px; }
   .compare .card h3 { font-family: var(--mono); font-size: 20px; }
   .compare .card.ours { background: var(--stone); color: var(--cream); }
   .compare .card.ours .tag { color: var(--gold); }
   .compare .card.ours h3 { color: var(--gold); }
   .compare-close { margin: 22px 0 0; font-weight: 700; max-width: 40em; }
+  .example { margin: 14px 0 0; }
   .mid-cta { margin: 28px 0 0; }
   .price li { margin: 0 0 8px; }
   .price li:last-child { margin-bottom: 0; }
@@ -234,7 +236,7 @@
       <p class="sub">US-based senior engineering for less than offshore.*</p>
       <p class="lede">One senior engineer conducts a lineup of AI agents that build, test, and deploy. You pay by the hour, you can see the agent time, and you own the code.</p>
       <a class="btn primary" href="/services/book">Book a build call</a>
-      <p class="footnote">*Per feature shipped. At 20 times a senior US developer's output, it's not even close.</p>
+      <p class="footnote">*Per feature shipped. At <a href="#proof">20 to 30 times a single developer's output</a>, it's not even close.</p>
     </div>
   </section>
 
@@ -306,11 +308,13 @@
           <p>A senior US engineer conducting the agents, at many times one developer's output.</p>
         </div>
       </div>
+      <p class="compare-close">Compare per feature, not per hour.</p>
+      <p class="example">Example: a ticket worth a day of developer time typically takes about half an hour of agent time, $50 total. At offshore rates, the same ticket is roughly 8 hours, $320 to $720.</p>
       <p class="compare-close">Fast runs keep the total small. We build it, hand it over, and you run it.</p>
     </div>
   </section>
 
-  <section>
+  <section id="proof">
     <div class="wrap">
       <h2>Proof</h2>
       <figure class="quote">
@@ -323,7 +327,7 @@
       </figure>
       <ul class="proof-list">
         <li><strong>Merged, not rewritten.</strong> A startup client's team merged the first run's code straight into their codebase.</li>
-        <li><strong>Output, measured.</strong> On a long-running contract: 6 to 7 times the output of a full team, and 20 to 30 times a single developer, measured in ticket points.</li>
+        <li><strong>Output, measured.</strong> On a long-running contract: 6 to 7 times the output of a full team, and 20 to 30 times a single developer. Measured in ticket points over 8 months on a production legacy modernization project.</li>
         <li><strong>A whole game, in the open.</strong> <a href="/play/">TurkeyMan</a> is a full browser game built with TurkeyCode, documented run by run <a href="/blog/writing-a-game-with-turkeycode/">on the blog</a>.</li>
         <li><strong>Open source.</strong> The <a href="https://github.com/TurkeyCode-ai/turkeycode">TurkeyCode CLI</a> is MIT licensed, and the <a href="https://github.com/TurkeyCode-ai/sdd">SDD repo</a> is public too. Read the code that does the work.</li>
       </ul>
@@ -367,6 +371,17 @@
           <p>You pay for far fewer hours: agents work around the clock, conducted by a senior engineer, with no time-zone lag or rework cycles.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What you get at handover</h2>
+      <ul class="proof-list">
+        <li>Full repository, yours from day one</li>
+        <li>Documentation and a deploy guide</li>
+        <li>A walkthrough call with your team</li>
+      </ul>
     </div>
   </section>
 
