@@ -56,4 +56,3 @@ next-env.d.ts
 # Written by `turkeycode deploy` / `run-local` into the project being deployed
 Dockerfile.turkeycode
 docker-compose.turkeycode.yml
-site/.dockerignore
