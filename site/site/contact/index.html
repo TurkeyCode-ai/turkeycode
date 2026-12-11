@@ -53,6 +53,7 @@
   button:hover { background: var(--rust); }
   button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--gold); }
   button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .next { max-width: 40em; margin: 0 0 18px; }
   .privacy { font-size: 15px; color: var(--muted); max-width: 40em; margin: 18px 0 0; }
   .hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
   footer { border-top: var(--edge); padding: 22px 0 40px; font-family: var(--mono); font-size: 14px; }
@@ -94,6 +95,7 @@
 </header>
 
 <main class="wrap">
+  <p class="next"><strong>How replies work:</strong> an automated quoting system answers by email. It first asks you to confirm the request came from you, then sends any questions about what you need and works out a scope and an estimate. TurkeyCode's maker reviews every price before it is sent to you.</p>
   <form method="post" action="/contact">
     <div class="field">
       <label for="f-name">Your name <span class="req">required</span></label>

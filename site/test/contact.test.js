@@ -204,6 +204,13 @@ test('contact form, validation and storage (no SendGrid env)', async (t) => {
       ),
       'the exact privacy sentence'
     );
+    assert.ok(
+      html.includes(
+        "<strong>How replies work:</strong> an automated quoting system answers by email. It first asks you to confirm the request came from you, then sends any questions about what you need and works out a scope and an estimate. TurkeyCode's maker reviews every price before it is sent to you."
+      ),
+      'the automated reply note'
+    );
+    assert.ok(html.indexOf('class="next"') < html.indexOf('<form'), 'the note comes before the form');
     for (const [id, label] of [
       ['f-name', 'Your name'],
       ['f-email', 'Email'],
@@ -246,6 +253,12 @@ test('contact form, validation and storage (no SendGrid env)', async (t) => {
     assertContactHeaders(res);
     const html = res.body.toString('utf8');
     assert.ok(html.includes('Thanks. Your note has been sent.'));
+    assert.ok(
+      html.includes(
+        'Check your email. Our automated quoting system will ask you to confirm the request came from you, then send any questions about the build.'
+      ),
+      'the next-step sentence'
+    );
     assert.ok(/href="\/"/.test(html), 'link back to /');
     assert.ok(!html.includes(EM_DASH));
   });
