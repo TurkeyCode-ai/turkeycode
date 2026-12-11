@@ -206,7 +206,7 @@ test('contact form, validation and storage (no SendGrid env)', async (t) => {
     );
     assert.ok(
       html.includes(
-        "<strong>How replies work:</strong> an automated quoting system answers by email. It first asks you to confirm the request came from you, then sends any questions about what you need and works out a scope and an estimate. TurkeyCode's maker reviews every price before it is sent to you."
+        "<strong>How replies work:</strong> an automated quoting system answers by email. It first asks you to confirm the request came from you, then sends any questions about what you need and works out a scope and an estimate. We review every price before it is sent to you."
       ),
       'the automated reply note'
     );
